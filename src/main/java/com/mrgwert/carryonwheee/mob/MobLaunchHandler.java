@@ -110,19 +110,25 @@ public final class MobLaunchHandler {
         entity.setPos(spawnPosition.x, spawnPosition.y, spawnPosition.z);
         entity.setYRot(player.getYRot());
         entity.setXRot(player.getXRot());
-        entity.setNoGravity(false);
         entity.setOnGround(false);
         entity.fallDistance = 0.0F;
         Vec3 launchVelocity = direction.scale(blocksPerTick);
 
-        // Mark the entity before adding it, but apply its impulse only after it
-        // has entered the server world so the first tracking update sees it.
+        // Snapshot the carried entity's original flags, then keep vanilla
+        // travel/gravity active for the whole flight. NoAI also suppresses
+        // LivingEntity travel in 1.19.2, so it must not be used as an AI pause.
+        entity.getPersistentData().putBoolean(
+                MobFlightState.PREVIOUS_NO_GRAVITY_TAG, entity.isNoGravity());
+        entity.setNoGravity(false);
         entity.setDeltaMovement(Vec3.ZERO);
         entity.getPersistentData().putBoolean(LAUNCHED_TAG, true);
         entity.getPersistentData().putLong(LAUNCHED_AT_TAG, player.level.getGameTime());
         if (entity instanceof Mob mob) {
             entity.getPersistentData().putBoolean(PREVIOUS_NO_AI_TAG, mob.isNoAi());
-            mob.setNoAi(true);
+            mob.setNoAi(false);
+            mob.getNavigation().stop();
+            mob.setTarget(null);
+            mob.setAggressive(false);
         }
 
         // Add the reconstructed entity before clearing Carry On's synchronized NBT.
@@ -132,12 +138,19 @@ public final class MobLaunchHandler {
             if (entity instanceof Mob mob) {
                 mob.setNoAi(entity.getPersistentData().getBoolean(PREVIOUS_NO_AI_TAG));
             }
+            entity.setNoGravity(entity.getPersistentData().getBoolean(
+                    MobFlightState.PREVIOUS_NO_GRAVITY_TAG));
             entity.getPersistentData().remove(PREVIOUS_NO_AI_TAG);
+            entity.getPersistentData().remove(MobFlightState.PREVIOUS_NO_GRAVITY_TAG);
             return false;
         }
 
         entity.setNoGravity(false);
         entity.setOnGround(false);
+        if (entity instanceof Mob mob) {
+            mob.setNoAi(false);
+            mob.getNavigation().stop();
+        }
         entity.setDeltaMovement(launchVelocity);
         entity.hurtMarked = true;
 
@@ -230,12 +243,14 @@ public final class MobLaunchHandler {
             return;
         }
 
-        if (target instanceof Mob mob && target.getPersistentData().contains(PREVIOUS_NO_AI_TAG)) {
-            mob.setNoAi(target.getPersistentData().getBoolean(PREVIOUS_NO_AI_TAG));
+        if (target instanceof LivingEntity living) {
+            MobFlightState.finishFlight(living);
+        } else {
+            target.getPersistentData().remove(LAUNCHED_TAG);
+            target.getPersistentData().remove(LAUNCHED_AT_TAG);
+            target.getPersistentData().remove(PREVIOUS_NO_AI_TAG);
+            target.getPersistentData().remove(MobFlightState.PREVIOUS_NO_GRAVITY_TAG);
         }
-        target.getPersistentData().remove(LAUNCHED_TAG);
-        target.getPersistentData().remove(LAUNCHED_AT_TAG);
-        target.getPersistentData().remove(PREVIOUS_NO_AI_TAG);
 
     }
 }
