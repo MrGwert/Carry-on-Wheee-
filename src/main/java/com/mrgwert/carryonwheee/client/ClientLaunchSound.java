@@ -5,12 +5,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /** Plays the launch sound locally only when this client's sound option is enabled. */
-@Mod.EventBusSubscriber(modid = "carryon_wheee", value = Dist.CLIENT)
 public final class ClientLaunchSound {
     private static final ResourceLocation LAUNCH_SOUND_ID =
             new ResourceLocation("minecraft", "entity.item.pickup");
