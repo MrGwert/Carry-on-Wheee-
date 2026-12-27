@@ -10,7 +10,7 @@ import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Minimal five-segment charge indicator rendered immediately above the XP bar. */
+/** Five-segment charge indicator with a small right-facing red pointer. */
 @Mod.EventBusSubscriber(modid = "carryon_wheee", value = Dist.CLIENT)
 public final class ChargeHudRenderer {
     private static final int EMPTY = 0xAA252525;
@@ -42,11 +42,14 @@ public final class ChargeHudRenderer {
         int segmentWidth = 7;
         int segmentHeight = 4;
         int gap = 2;
-        int totalWidth = segments * segmentWidth + (segments - 1) * gap;
+        int triangleWidth = 4;
+        int barWidth = segments * segmentWidth + (segments - 1) * gap;
+        int totalWidth = barWidth + triangleWidth;
         int screenWidth = event.getWindow().getGuiScaledWidth();
         int screenHeight = event.getWindow().getGuiScaledHeight();
         int x = screenWidth / 2 - totalWidth / 2;
-        int y = screenHeight - 29 - WheeeConfig.INDICATOR_OFFSET.get() - segmentHeight;
+        // Move the entire indicator five pixels farther above the XP bar.
+        int y = screenHeight - 29 - WheeeConfig.INDICATOR_OFFSET.get() - segmentHeight - 5;
         float progress = ClientChargeInput.getChargeProgress();
 
         PoseStack poseStack = event.getPoseStack();
@@ -64,6 +67,16 @@ public final class ChargeHudRenderer {
                 )];
                 GuiComponent.fill(poseStack, left, y, left + fillWidth, y + segmentHeight, color);
             }
+        }
+
+        // Attach a small triangular tip to the red end of the charge bar.
+        int triangleX = x + barWidth;
+        int red = SEGMENT_COLORS[SEGMENT_COLORS.length - 1];
+        for (int row = 0; row < segmentHeight; row++) {
+            double centerOffset = Math.abs((row + 0.5D) - segmentHeight / 2.0D);
+            double widthRatio = 1.0D - centerOffset / (segmentHeight / 2.0D);
+            int rowWidth = Math.max(1, (int) Math.round(triangleWidth * widthRatio));
+            GuiComponent.fill(poseStack, triangleX, y + row, triangleX + rowWidth, y + row + 1, red);
         }
     }
 }
