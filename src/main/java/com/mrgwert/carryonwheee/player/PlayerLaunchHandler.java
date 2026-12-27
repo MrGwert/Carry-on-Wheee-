@@ -114,9 +114,9 @@ public final class PlayerLaunchHandler {
         target.setDeltaMovement(direction.scale(blocksPerTick));
         target.hurtMarked = true;
 
-        if (WheeeConfig.PREVENT_RELAUNCH.get()) {
-            target.getPersistentData().putBoolean(LAUNCHED_TAG, true);
-        }
+        // This marker tracks active flight; the pickup-prevention toggle is
+        // evaluated separately in preventPickupWhileLaunched().
+        target.getPersistentData().putBoolean(LAUNCHED_TAG, true);
         target.getPersistentData().putLong(LAUNCHED_AT_TAG, target.getLevel().getGameTime());
         NetworkHandler.sendPlayerFlightState(target, true);
 
