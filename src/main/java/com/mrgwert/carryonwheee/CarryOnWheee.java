@@ -1,0 +1,15 @@
+package com.mrgwert.carryonwheee;
+
+import com.mrgwert.carryonwheee.config.WheeeConfig;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
+
+@Mod(CarryOnWheee.MOD_ID)
+public final class CarryOnWheee {
+    public static final String MOD_ID = "carryon_wheee";
+
+    public CarryOnWheee() {
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, WheeeConfig.COMMON_SPEC);
+    }
+}
