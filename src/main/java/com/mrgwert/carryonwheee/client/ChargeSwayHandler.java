@@ -36,7 +36,7 @@ public final class ChargeSwayHandler {
 
         float progress = ClientChargeInput.getChargeProgress();
         float strength = WheeeConfig.ENTITY_SWAY_STRENGTH.get().floatValue();
-        float phase = (minecraft.gui.getGuiTicks() + event.getPartialTick()) * 0.55F;
+        // Increase oscillation frequency continuously with charge: slow at first, brisk at full charge.\n        float frequency = 0.45F + 2.4F * progress;\n        float phase = (minecraft.gui.getGuiTicks() + event.getPartialTick()) * frequency;
         float roll = Mth.sin(phase) * 2.5F * progress * strength;
         float pitch = Mth.sin(phase * 0.73F) * 0.8F * progress * strength;
         float bob = (1.0F - Mth.cos(phase * 1.15F)) * 0.006F * progress * strength;
