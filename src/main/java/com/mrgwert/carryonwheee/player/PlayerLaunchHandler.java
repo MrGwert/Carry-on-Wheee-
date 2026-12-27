@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.mrgwert.carryonwheee.compat.CarryOnAccess;
 import com.mrgwert.carryonwheee.config.WheeeConfig;
 import com.mrgwert.carryonwheee.network.WheeeChargeEvent;
+import com.mrgwert.carryonwheee.network.NetworkHandler;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
