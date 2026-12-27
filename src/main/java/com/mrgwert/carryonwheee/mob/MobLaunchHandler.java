@@ -9,6 +9,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -34,6 +35,7 @@ public final class MobLaunchHandler {
     private static final Map<UUID, Integer> CHARGE_START_TICK = new ConcurrentHashMap<>();
     private static final String LAUNCHED_TAG = "carryon_wheee_launched";
     private static final String LAUNCHED_AT_TAG = "carryon_wheee_launched_at";
+    private static final String PREVIOUS_NO_AI_TAG = "carryon_wheee_previous_no_ai";
 
     private MobLaunchHandler() {
     }
@@ -105,13 +107,23 @@ public final class MobLaunchHandler {
         entity.setNoGravity(false);
         entity.hurtMarked = true;
 
-        entity.getPersistentData().putBoolean(LAUNCHED_TAG, true);
+        if (WheeeConfig.PREVENT_RELAUNCH.get()) {
+            entity.getPersistentData().putBoolean(LAUNCHED_TAG, true);
+        }
         entity.getPersistentData().putLong(LAUNCHED_AT_TAG, player.level.getGameTime());
+        if (entity instanceof Mob mob) {
+            entity.getPersistentData().putBoolean(PREVIOUS_NO_AI_TAG, mob.isNoAi());
+            mob.setNoAi(true);
+        }
 
         // Add the reconstructed entity before clearing Carry On's synchronized NBT.
         if (!player.serverLevel().addFreshEntity(entity)) {
             entity.getPersistentData().remove(LAUNCHED_TAG);
             entity.getPersistentData().remove(LAUNCHED_AT_TAG);
+            if (entity instanceof Mob mob) {
+                mob.setNoAi(entity.getPersistentData().getBoolean(PREVIOUS_NO_AI_TAG));
+            }
+            entity.getPersistentData().remove(PREVIOUS_NO_AI_TAG);
             return false;
         }
 
