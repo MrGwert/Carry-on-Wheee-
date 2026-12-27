@@ -8,7 +8,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Small server-side steering impulse while a launched player is airborne. */
+/** Applies limited steering and clears the no-relaunch marker after landing. */
 @Mod.EventBusSubscriber(modid = "carryon_wheee")
 public final class PlayerFlightControl {
     private static final String LAUNCHED_TAG = "carryon_wheee_player_launched";
@@ -19,22 +19,9 @@ public final class PlayerFlightControl {
     }
 
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.player.level.isClientSide
-                || !(event.player instanceof ServerPlayer player)) {
-            return;
-        }
-
+    public static void onSteering(PlayerSteeringEvent event) {
+        ServerPlayer player = event.getPlayer();
         if (!player.getPersistentData().getBoolean(LAUNCHED_TAG)) {
-            return;
-        }
-
-        long age = player.serverLevel().getGameTime()
-                - player.getPersistentData().getLong(LAUNCHED_AT_TAG);
-
-        if (player.onGround() || player.isInWater() || age > MAX_MARKER_TICKS) {
-            player.getPersistentData().remove(LAUNCHED_TAG);
-            player.getPersistentData().remove(LAUNCHED_AT_TAG);
             return;
         }
 
@@ -42,7 +29,6 @@ public final class PlayerFlightControl {
             if (!WheeeConfig.ALLOW_ELYTRA_WHILE_FLYING.get()) {
                 player.stopFallFlying();
             }
-            // When elytra are allowed, leave all vanilla glide control untouched.
             return;
         }
 
@@ -51,7 +37,7 @@ public final class PlayerFlightControl {
             return;
         }
 
-        Vec3 input = new Vec3(player.xxa, 0.0D, player.zza)
+        Vec3 input = new Vec3(event.getStrafe(), 0.0D, event.getForward())
                 .yRot(-player.getYRot() * Mth.DEG_TO_RAD);
         if (input.lengthSqr() > 1.0D) {
             input = input.normalize();
@@ -67,5 +53,25 @@ public final class PlayerFlightControl {
                 velocity.z + input.z * control
         );
         player.hurtMarked = true;
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || event.player.level.isClientSide
+                || !(event.player instanceof ServerPlayer player)) {
+            return;
+        }
+
+        if (!player.getPersistentData().getBoolean(LAUNCHED_TAG)) {
+            return;
+        }
+
+        long age = player.serverLevel().getGameTime()
+                - player.getPersistentData().getLong(LAUNCHED_AT_TAG);
+        if (player.onGround() || player.isInWater() || age > MAX_MARKER_TICKS) {
+            player.getPersistentData().remove(LAUNCHED_TAG);
+            player.getPersistentData().remove(LAUNCHED_AT_TAG);
+        }
     }
 }
