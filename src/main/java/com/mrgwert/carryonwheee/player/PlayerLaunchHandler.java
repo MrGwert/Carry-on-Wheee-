@@ -116,7 +116,7 @@ public final class PlayerLaunchHandler {
         if (WheeeConfig.PREVENT_RELAUNCH.get()) {
             target.getPersistentData().putBoolean(LAUNCHED_TAG, true);
         }
-        target.getPersistentData().putLong(LAUNCHED_AT_TAG, target.serverLevel().getGameTime());
+        target.getPersistentData().putLong(LAUNCHED_AT_TAG, target.getLevel().getGameTime());
 
         // Explicit velocity packet makes the initial impulse visible immediately
         // to the launched player's own client as well as other tracking clients.
@@ -147,7 +147,7 @@ public final class PlayerLaunchHandler {
                     candidate.y - target.getY(),
                     candidate.z - target.getZ()
             );
-            if (carrier.serverLevel().noCollision(target, box)) {
+            if (carrier.getLevel().noCollision(target, box)) {
                 return candidate;
             }
         }
@@ -163,7 +163,7 @@ public final class PlayerLaunchHandler {
                 new ResourceLocation("minecraft", "entity.item.pickup")
         );
         if (sound != null) {
-            target.serverLevel().playSound(null, target.blockPosition(), sound,
+            target.getLevel().playSound(null, target.blockPosition(), sound,
                     SoundSource.PLAYERS, 0.25F, 1.0F);
         }
     }
