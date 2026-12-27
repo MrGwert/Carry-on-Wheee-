@@ -9,7 +9,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Detects a left-mouse hold only while Carry On holds an entity or a player. */
+/** Detects left-click charging while Carry On holds an entity or a player. */
 @Mod.EventBusSubscriber(modid = "carryon_wheee", value = Dist.CLIENT)
 public final class ClientChargeInput {
     private static boolean wasCharging;
@@ -28,6 +28,7 @@ public final class ClientChargeInput {
         if (minecraft.player == null || minecraft.level == null) {
             wasCharging = false;
             chargeTicks = 0;
+            ClientPlayerFlightState.setLaunched(false);
             return;
         }
 
@@ -48,6 +49,7 @@ public final class ClientChargeInput {
             chargeTicks++;
         }
         wasCharging = attackDown;
+
     }
 
     public static boolean isCharging() {
