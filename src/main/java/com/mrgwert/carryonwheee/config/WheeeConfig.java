@@ -46,8 +46,8 @@ public final class WheeeConfig {
         ALLOW_MOB_LAUNCH = builder.define("allowMobLaunch", true);
         ALLOW_PLAYER_LAUNCH = builder.define("allowPlayerLaunch", true);
         MIN_LAUNCH_SPEED = builder.defineInRange("minLaunchSpeed", 2.0D, 0.1D, 100.0D);
-        MAX_LAUNCH_SPEED = builder.defineInRange("maxLaunchSpeed", 10.0D, 0.1D, 100.0D);
-        CHARGE_TIME = builder.defineInRange("chargeTime", 1.5D, 0.05D, 30.0D);
+        MAX_LAUNCH_SPEED = builder.defineInRange("maxLaunchSpeed", 100.0D, 0.1D, 100.0D);
+        CHARGE_TIME = builder.defineInRange("chargeTime", 0.6D, 0.05D, 30.0D);
         MIN_CHARGE_TIME = builder.defineInRange("minChargeTime", 0.15D, 0.0D, 30.0D);
         builder.pop();
 
@@ -56,7 +56,7 @@ public final class WheeeConfig {
         ALLOW_ITEM_USE_WHILE_FLYING = builder.define("allowItemUseWhileFlying", true);
         ALLOW_ELYTRA_WHILE_FLYING = builder.define("allowElytraWhileFlying", true);
         PREVENT_RELAUNCH = builder.define("preventRelaunch", true);
-        MOB_IMPACT_DAMAGE = builder.defineInRange("mobImpactDamage", 4.0D, 0.0D, 100.0D);
+        MOB_IMPACT_DAMAGE = builder.defineInRange("mobImpactDamage", 3.0D, 0.0D, 100.0D);
         MOB_IMPACT_KNOCKBACK = builder.defineInRange("mobImpactKnockback", 1.0D, 0.0D, 5.0D);
         builder.pop();
 
@@ -86,13 +86,13 @@ public final class WheeeConfig {
                 .defineInRange("xOffset", 0, -10000, 10000);
         CHARGE_INDICATOR_Y_OFFSET_FROM_BOTTOM = clientBuilder
                 .comment("Vertical position measured in GUI pixels upward from the bottom edge; negative moves below the edge.")
-                .defineInRange("yOffsetFromBottom", 64, -10000, 10000);
+                .defineInRange("yOffsetFromBottom", 50, -10000, 10000);
         CHARGE_INDICATOR_WIDTH = clientBuilder
                 .comment("Indicator width in GUI pixels.")
-                .defineInRange("width", 50, 1, 1000);
+                .defineInRange("width", 31, 1, 1000);
         CHARGE_INDICATOR_HEIGHT = clientBuilder
                 .comment("Indicator height in GUI pixels.")
-                .defineInRange("height", 21, 1, 1000);
+                .defineInRange("height", 14, 1, 1000);
         clientBuilder.pop();
 
         clientBuilder.push("mobShake");
@@ -104,7 +104,7 @@ public final class WheeeConfig {
                 .defineInRange("strength", 1.0D, 0.0D, 5.0D);
         MOB_SHAKE_FREQUENCY = clientBuilder
                 .comment("Shake frequency multiplier; the wobble still speeds up with charge.")
-                .defineInRange("frequency", 1.0D, 0.0D, 5.0D);
+                .defineInRange("frequency", 3.0D, 0.0D, 5.0D);
         MOB_SHAKE_AMPLITUDE = clientBuilder
                 .comment("Additional shake amplitude multiplier.")
                 .defineInRange("amplitude", 1.0D, 0.0D, 5.0D);
