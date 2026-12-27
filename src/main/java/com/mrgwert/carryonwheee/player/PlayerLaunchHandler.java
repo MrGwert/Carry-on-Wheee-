@@ -117,6 +117,7 @@ public final class PlayerLaunchHandler {
             target.getPersistentData().putBoolean(LAUNCHED_TAG, true);
         }
         target.getPersistentData().putLong(LAUNCHED_AT_TAG, target.getLevel().getGameTime());
+        NetworkHandler.sendPlayerFlightState(target, true);
 
         // Explicit velocity packet makes the initial impulse visible immediately
         // to the launched player's own client as well as other tracking clients.
