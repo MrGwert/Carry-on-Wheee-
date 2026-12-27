@@ -57,9 +57,17 @@ public final class CarryOnAccess {
      * reconstructed entity in the world.
      */
     public static boolean clearCarriedEntity(Player player) {
+        return clearCarryType(player, "ENTITY");
+    }
+
+    public static boolean clearCarriedPlayer(Player player) {
+        return clearCarryType(player, "PLAYER");
+    }
+
+    private static boolean clearCarryType(Player player, String carryTypeName) {
         try {
             Object data = getCarryData(player);
-            if (!isCarrying(player, "ENTITY")) {
+            if (!isCarrying(player, carryTypeName)) {
                 return false;
             }
             data.getClass().getMethod("clear").invoke(data);
@@ -69,7 +77,7 @@ public final class CarryOnAccess {
                     .invoke(null, player, data);
             return true;
         } catch (ReflectiveOperationException exception) {
-            LOGGER.error("Unable to clear Carry On entity state.", exception);
+            LOGGER.error("Unable to clear Carry On {} state.", carryTypeName, exception);
             return false;
         }
     }
