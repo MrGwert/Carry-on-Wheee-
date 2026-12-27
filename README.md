@@ -20,36 +20,59 @@ The mob's initial velocity follows the full three-dimensional view direction, in
 - Launch speed: 2–10 blocks per second.
 - Full charge: 1.5 seconds.
 - Minimum press: 0.15 seconds.
-- HUD: five stepped vertical bars, scaled to 50% while preserving their centre and screen position.
+- HUD: five stepped vertical bars. Default dimensions are 50 × 21 GUI pixels.
 - Physics: vanilla gravity, collisions and fall damage.
 - Launch sound: vanilla `minecraft:entity.item.pickup`, played locally according to each client's sound preference.
-- Mob AI and gravity are restored when flight ends.
+- Mob shake becomes faster and stronger while charging, with independent client multipliers.
 - Mob impact damage: 4.0 damage at 50% charge or above; mob-to-mob impacts also push the struck mob away.
 - Player air-control multiplier: 0.15; vanilla elytra control remains available.
 
-## Configuration
+## Client configuration
 
-Server/shared gameplay settings are stored in `config/carryon_wheee.toml` inside the active Minecraft instance folder.
+All local display, shake and sound settings are in `config/carryon_wheee-client.toml`.
 
-All presentation and local sound settings are in `config/carryon_wheee-client.toml`. This client-only file now contains the complete `[visual]` section, the `[mobShake]` section, and the `[sound]` section:
+### Charge indicator
 
 ```toml
-[visual]
-showChargeIndicator = true
-indicatorSegments = 5
-indicatorOffset = 10
-enableEntitySway = true
-entitySwayStrength = 1.0
+[chargeIndicator]
+enabled = true
+segments = 5
+xOffset = 0
+yOffsetFromBottom = 64
+width = 50
+height = 21
+```
 
+Position uses GUI-scaled pixels:
+- `xOffset = 0` centres the indicator horizontally. Positive values move it right; negative values move it left.
+- `yOffsetFromBottom = 64` places its centre 64 GUI pixels above the bottom edge. Increase it to move the indicator higher.
+- `width` and `height` independently set its displayed dimensions in GUI pixels.
+- `segments` selects 1 to 5 bars.
+
+### Mob shake
+
+```toml
 [mobShake]
+enabled = true
+strength = 1.0
 frequency = 1.0
 amplitude = 1.0
+```
 
+All four settings controlling the carried mob's charge shake are grouped together. `strength`, `frequency`, and `amplitude` accept values from `0.0` to `5.0`.
+
+### Launch sound
+
+```toml
 [sound]
 enableLaunchSound = true
 ```
 
-The client controls can be changed independently by each player. In multiplayer, disabling `enableLaunchSound` silences the launch sound only for that client; other players' sound settings are unaffected. Shake multipliers accept values from `0.0` to `5.0`; `1.0` preserves the default. Edit the client file and restart the game to apply changes.
+The sound preference is local to each client. Disabling it silences the launch sound only for that player.
+
+## Server/shared configuration
+
+Gameplay and physics settings are in `config/carryon_wheee.toml` inside the active Minecraft instance folder.
 
 ## Build
 
