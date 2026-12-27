@@ -2,15 +2,6 @@
 
 A Forge 1.19.2 addon for Carry On 2.1.2.23.
 
-## Development plan
-
-The implementation is intentionally split into two independent feature branches:
-
-- `feature/mob-launch` — charge and launch carried living entities.
-- `feature/player-launch` — launch carried players with limited mid-air steering and vanilla water-bucket / elytra recovery.
-
-Shared infrastructure lives on `main`: Forge project setup, configuration, client HUD foundation, and networking conventions.
-
 ## Target environment
 
 - Minecraft 1.19.2
@@ -18,14 +9,70 @@ Shared infrastructure lives on `main`: Forge project setup, configuration, clien
 - Java 17
 - Carry On Forge 1.19.2-2.1.2.23
 
-## Current design
+## Controls
 
-- Hold left mouse button to charge; release to launch.
-- Configurable launch speed range: 2.0–10.0 blocks/second by default.
-- Full charge time: 1.5 seconds; minimum hold time: 0.15 seconds.
-- Five-segment, left-to-right charge HUD; fixed green → yellow → red palette.
-- Vanilla gravity, collisions, and fall damage.
-- No artificial flight-distance limit.
-- Vanilla item-pickup sound on launch; no custom sounds or particles.
+Hold left mouse button while Carry On is holding a mob or player; release to launch. Charge duration and launch speed are calculated by the server. Normal block mining is suppressed while this charge input is active.
 
-The player and mob launch paths are developed and reviewed separately before integration.
+The mob's initial velocity follows the full three-dimensional view direction, including looking up or down.
+
+## Default gameplay settings
+
+- Launch speed: 2–100 blocks per second.
+- Full charge: 0.6 seconds.
+- Minimum press: 0.15 seconds.
+- Mob impact damage: 3.0 at 50% charge or above; mob-to-mob impacts also push the struck mob away.
+- Player air-control multiplier: 0.15.
+- Item use and elytra remain available while flying.
+- Vanilla gravity, collisions and fall damage remain active.
+
+## Default client settings
+
+New client config files are generated automatically by Forge using these defaults.
+
+### Charge indicator
+
+```toml
+[chargeIndicator]
+enabled = true
+segments = 5
+xOffset = 0
+yOffsetFromBottom = 50
+width = 31
+height = 14
+```
+
+Position uses GUI-scaled pixels:
+- `xOffset = 0` centres the indicator horizontally. Positive values move it right; negative values move it left.
+- `yOffsetFromBottom = 50` places its centre 50 GUI pixels above the bottom edge.
+- `width = 31` and `height = 14` set the indicator dimensions in GUI pixels.
+
+### Mob shake
+
+```toml
+[mobShake]
+enabled = true
+strength = 1.0
+frequency = 3.0
+amplitude = 1.0
+```
+
+### Launch sound
+
+```toml
+[sound]
+enableLaunchSound = true
+```
+
+Launch sound is controlled locally by each client.
+
+## Configuration files
+
+Gameplay and physics settings are in `config/carryon_wheee.toml` inside the active Minecraft instance folder.
+
+Display, mob shake and sound settings are in `config/carryon_wheee-client.toml`.
+
+These values are the defaults for new installations. Existing config files are intentionally preserved: installing an update does not overwrite settings a player has already customized.
+
+## Build
+
+Run `gradle build` with Java 17. GitHub Actions also builds development branches and publishes the resulting JAR as a workflow artifact.

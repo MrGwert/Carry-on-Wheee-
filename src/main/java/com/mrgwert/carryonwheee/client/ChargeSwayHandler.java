@@ -1,0 +1,59 @@
+package com.mrgwert.carryonwheee.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Vector3f;
+import com.mrgwert.carryonwheee.compat.CarryOnAccess;
+import com.mrgwert.carryonwheee.config.WheeeConfig;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+@Mod.EventBusSubscriber(modid = "carryon_wheee", value = Dist.CLIENT)
+public final class ChargeSwayHandler {
+    private static final ThreadLocal<Deque<PoseStack>> PUSHED_POSES =
+            ThreadLocal.withInitial(ArrayDeque::new);
+
+    private ChargeSwayHandler() {}
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void pushSway(RenderHandEvent event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null
+                || !WheeeConfig.MOB_SHAKE_ENABLED.get()
+                || !ClientChargeInput.isCharging()
+                || !CarryOnAccess.isCarrying(minecraft.player, "ENTITY")) return;
+
+        float progress = ClientChargeInput.getChargeProgress();
+        float strength = WheeeConfig.MOB_SHAKE_STRENGTH.get().floatValue();
+        float frequencyMultiplier = WheeeConfig.MOB_SHAKE_FREQUENCY.get().floatValue();
+        float amplitudeMultiplier = WheeeConfig.MOB_SHAKE_AMPLITUDE.get().floatValue();
+
+        float frequency = (0.45F + 2.4F * progress) * frequencyMultiplier;
+        float phase = (minecraft.gui.getGuiTicks() + event.getPartialTick()) * frequency;
+        float amplitude = progress * strength * amplitudeMultiplier;
+        float roll = Mth.sin(phase) * 2.5F * amplitude;
+        float pitch = Mth.sin(phase * 0.73F) * 0.8F * amplitude;
+        float bob = (1.0F - Mth.cos(phase * 1.15F)) * 0.006F * amplitude;
+
+        PoseStack pose = event.getPoseStack();
+        pose.pushPose();
+        pose.translate(0.0D, bob, 0.0D);
+        pose.mulPose(Vector3f.ZP.rotationDegrees(roll));
+        pose.mulPose(Vector3f.XP.rotationDegrees(pitch));
+        PUSHED_POSES.get().push(pose);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void popSway(RenderHandEvent event) {
+        Deque<PoseStack> stack = PUSHED_POSES.get();
+        if (!stack.isEmpty() && stack.peek() == event.getPoseStack()) stack.pop().popPose();
+        if (stack.isEmpty()) PUSHED_POSES.remove();
+    }
+}
