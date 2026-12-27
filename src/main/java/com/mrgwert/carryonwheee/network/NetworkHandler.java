@@ -1,10 +1,12 @@
 package com.mrgwert.carryonwheee.network;
 
 import com.mrgwert.carryonwheee.CarryOnWheee;
+import com.mrgwert.carryonwheee.client.ClientPlayerFlightState;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -38,6 +40,12 @@ public final class NetworkHandler {
                 .decoder(ReleaseChargePacket::new)
                 .consumerMainThread(ReleaseChargePacket::handle)
                 .add();
+
+        CHANNEL.messageBuilder(PlayerFlightStatePacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(PlayerFlightStatePacket::encode)
+                .decoder(PlayerFlightStatePacket::new)
+                .consumerMainThread(PlayerFlightStatePacket::handle)
+                .add();
     }
 
     public static void sendStart() {
@@ -46,6 +54,10 @@ public final class NetworkHandler {
 
     public static void sendRelease() {
         CHANNEL.send(PacketDistributor.SERVER.noArg(), new ReleaseChargePacket());
+    }
+
+    public static void sendPlayerFlightState(ServerPlayer target, boolean launched) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> target), new PlayerFlightStatePacket(launched));
     }
 
     private static void post(ServerPlayer player, WheeeChargeEvent.Action action) {
@@ -92,6 +104,28 @@ public final class NetworkHandler {
                     post(sender, WheeeChargeEvent.Action.RELEASE);
                 }
             });
+            context.setPacketHandled(true);
+        }
+    }
+
+    private static final class PlayerFlightStatePacket {
+        private final boolean launched;
+
+        private PlayerFlightStatePacket(boolean launched) {
+            this.launched = launched;
+        }
+
+        private PlayerFlightStatePacket(FriendlyByteBuf buffer) {
+            this.launched = buffer.readBoolean();
+        }
+
+        private void encode(FriendlyByteBuf buffer) {
+            buffer.writeBoolean(launched);
+        }
+
+        private void handle(Supplier<NetworkEvent.Context> contextSupplier) {
+            NetworkEvent.Context context = contextSupplier.get();
+            context.enqueueWork(() -> ClientPlayerFlightState.setLaunched(launched));
             context.setPacketHandled(true);
         }
     }
