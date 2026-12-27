@@ -1,6 +1,5 @@
 package com.mrgwert.carryonwheee.client;
 
-import com.mrgwert.carryonwheee.config.WheeeConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.Input;
 import net.minecraftforge.api.distmarker.Dist;
@@ -23,12 +22,11 @@ public final class PlayerMovementControl {
             return;
         }
 
-        if (minecraft.player.isFallFlying() && WheeeConfig.ALLOW_ELYTRA_WHILE_FLYING.get()) {
+        if (minecraft.player.isFallFlying() && ClientPlayerFlightState.isElytraAllowed()) {
             return;
         }
 
-        float control = (float) Math.max(0.0D,
-                Math.min(1.0D, WheeeConfig.PLAYER_AIR_CONTROL.get()));
+        float control = ClientPlayerFlightState.getAirControl();
         Input input = event.getInput();
         input.forwardImpulse *= control;
         input.leftImpulse *= control;
