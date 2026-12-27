@@ -10,23 +10,21 @@ import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/**
- * Five horizontal charge lines forming a triangle.
- * Each line starts at the same left edge and grows by 10 pixels.
- */
+/** Five bottom-aligned vertical charge bars, matching the stepped reference icon. */
 @Mod.EventBusSubscriber(modid = "carryon_wheee", value = Dist.CLIENT)
 public final class ChargeHudRenderer {
-    private static final int EMPTY = 0xAA252525;
-    private static final int LINE_COUNT = 5;
-    private static final int FIRST_LINE_WIDTH = 7;
-    private static final int LINE_WIDTH_STEP = 10;
-    private static final int[] LINE_COLORS = {
+    private static final int BAR_COUNT = 5;
+    private static final int BAR_WIDTH = 16;
+    private static final int BAR_GAP = 5;
+    private static final int[] BAR_HEIGHTS = {10, 17, 26, 34, 42};
+    private static final int[] BAR_COLORS = {
             0xFF42C66B,
             0xFF42C66B,
-            0xFFE5C443,
+            0xFF42C66B,
             0xFFE5C443,
             0xFFE85B4F
     };
+    private static final int EMPTY = 0xAA252525;
 
     private ChargeHudRenderer() {
     }
@@ -44,26 +42,27 @@ public final class ChargeHudRenderer {
             return;
         }
 
-        int maxLineWidth = FIRST_LINE_WIDTH + (LINE_COUNT - 1) * LINE_WIDTH_STEP;
+        int totalWidth = BAR_COUNT * BAR_WIDTH + (BAR_COUNT - 1) * BAR_GAP;
+        int maxHeight = BAR_HEIGHTS[BAR_COUNT - 1];
         int screenWidth = event.getWindow().getGuiScaledWidth();
         int screenHeight = event.getWindow().getGuiScaledHeight();
-        int x = screenWidth / 2 - maxLineWidth / 2;
-        // Keep the previously approved vertical placement unchanged.
-        int y = screenHeight - 29 - WheeeConfig.INDICATOR_OFFSET.get() - 4 - 5;
+        int x = screenWidth / 2 - totalWidth / 2;
+        // Preserve the approved indicator height/offset; align every bar to one baseline.
+        int baseline = screenHeight - 29 - WheeeConfig.INDICATOR_OFFSET.get() - 4;
         float progress = ClientChargeInput.getChargeProgress();
 
         PoseStack poseStack = event.getPoseStack();
-        for (int i = 0; i < LINE_COUNT; i++) {
-            int lineWidth = FIRST_LINE_WIDTH + i * LINE_WIDTH_STEP;
-            int lineY = y + i;
+        for (int i = 0; i < BAR_COUNT; i++) {
+            int barX = x + i * (BAR_WIDTH + BAR_GAP);
+            int barY = baseline - BAR_HEIGHTS[i];
+            GuiComponent.fill(poseStack, barX, barY, barX + BAR_WIDTH,
+                    baseline, EMPTY);
 
-            GuiComponent.fill(poseStack, x, lineY, x + lineWidth, lineY + 1, EMPTY);
-
-            float lineProgress = Math.max(0.0F,
-                    Math.min(1.0F, progress * LINE_COUNT - i));
-            int fillWidth = Math.round(lineWidth * lineProgress);
-            if (fillWidth > 0) {
-                GuiComponent.fill(poseStack, x, lineY, x + fillWidth, lineY + 1, LINE_COLORS[i]);
+            float barProgress = Math.max(0.0F, Math.min(1.0F, progress * BAR_COUNT - i));
+            int filledHeight = Math.round(BAR_HEIGHTS[i] * barProgress);
+            if (filledHeight > 0) {
+                GuiComponent.fill(poseStack, barX, baseline - filledHeight,
+                        barX + BAR_WIDTH, baseline, BAR_COLORS[i]);
             }
         }
     }
