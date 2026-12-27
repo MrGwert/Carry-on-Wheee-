@@ -21,6 +21,7 @@ import java.util.Comparator;
 public final class MobFlightState {
     private static final String LAUNCHED_TAG = "carryon_wheee_launched";
     private static final String LAUNCHED_AT_TAG = "carryon_wheee_launched_at";
+    private static final double DAMAGE_CHARGE_THRESHOLD = 0.5D;
     private static final String PREVIOUS_NO_AI_TAG = "carryon_wheee_previous_no_ai";
     public static final String PREVIOUS_NO_GRAVITY_TAG = "carryon_wheee_previous_no_gravity";
     public static final String LAST_VX_TAG = "carryon_wheee_last_vx";
@@ -86,7 +87,9 @@ public final class MobFlightState {
 
         boolean blockImpact = entity.horizontalCollision || entity.verticalCollision || entity.isInWall();
         if (blockImpact) {
-            if (impactSpeed >= MIN_IMPACT_SPEED && WheeeConfig.MOB_IMPACT_DAMAGE.get() > 0.0D) {
+            if (impactSpeed >= MIN_IMPACT_SPEED
+                    && data.getDouble(MobLaunchHandler.CHARGE_PROGRESS_TAG) >= DAMAGE_CHARGE_THRESHOLD
+                    && WheeeConfig.MOB_IMPACT_DAMAGE.get() > 0.0D) {
                 entity.hurt(DamageSource.FLY_INTO_WALL,
                         WheeeConfig.MOB_IMPACT_DAMAGE.get().floatValue());
             }
@@ -130,7 +133,9 @@ public final class MobFlightState {
 
     private static void applyMobImpact(Mob thrownMob, Mob hitMob, Vec3 incomingMotion, double impactSpeed) {
         float damage = WheeeConfig.MOB_IMPACT_DAMAGE.get().floatValue();
-        if (damage > 0.0F) {
+        boolean enoughCharge = thrownMob.getPersistentData()
+                .getDouble(MobLaunchHandler.CHARGE_PROGRESS_TAG) >= DAMAGE_CHARGE_THRESHOLD;
+        if (enoughCharge && damage > 0.0F) {
             hitMob.hurt(DamageSource.mobAttack(thrownMob), damage);
             thrownMob.hurt(DamageSource.mobAttack(hitMob), damage);
         }
@@ -181,6 +186,7 @@ public final class MobFlightState {
 
         data.remove(LAUNCHED_TAG);
         data.remove(LAUNCHED_AT_TAG);
+        data.remove(MobLaunchHandler.CHARGE_PROGRESS_TAG);
         data.remove(PREVIOUS_NO_AI_TAG);
         data.remove(PREVIOUS_NO_GRAVITY_TAG);
         data.remove(LAST_VX_TAG);
