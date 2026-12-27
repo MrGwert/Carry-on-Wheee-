@@ -28,7 +28,7 @@ public final class ClientChargeInput {
         if (minecraft.player == null || minecraft.level == null) {
             wasCharging = false;
             chargeTicks = 0;
-            ClientPlayerFlightState.setLaunched(false);
+            ClientPlayerFlightState.setState(false, 0.0F, false);
             return;
         }
 
