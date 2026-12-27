@@ -1,15 +1,18 @@
 package com.mrgwert.carryonwheee.mob;
 
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Clears the no-relaunch marker once the mob has landed or settled in water. */
+/** Restores mob AI and clears the relaunch marker after flight has ended. */
 @Mod.EventBusSubscriber(modid = "carryon_wheee")
 public final class MobFlightState {
     private static final String LAUNCHED_TAG = "carryon_wheee_launched";
     private static final String LAUNCHED_AT_TAG = "carryon_wheee_launched_at";
+    private static final String PREVIOUS_NO_AI_TAG = "carryon_wheee_previous_no_ai";
     private static final long MAX_MARKER_TICKS = 1200L;
 
     private MobFlightState() {
@@ -18,16 +21,25 @@ public final class MobFlightState {
     @SubscribeEvent
     public static void onLivingTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity.level.isClientSide || !entity.getPersistentData().getBoolean(LAUNCHED_TAG)) {
+        if (entity.level.isClientSide) {
             return;
         }
 
-        long launchedAt = entity.getPersistentData().getLong(LAUNCHED_AT_TAG);
-        long age = entity.level.getGameTime() - launchedAt;
+        CompoundTag data = entity.getPersistentData();
+        boolean relaunchLocked = data.getBoolean(LAUNCHED_TAG);
+        boolean aiPaused = data.contains(PREVIOUS_NO_AI_TAG);
+        if (!relaunchLocked && !aiPaused) {
+            return;
+        }
 
+        long age = entity.level.getGameTime() - data.getLong(LAUNCHED_AT_TAG);
         if (entity.onGround() || entity.isInWater() || age > MAX_MARKER_TICKS) {
-            entity.getPersistentData().remove(LAUNCHED_TAG);
-            entity.getPersistentData().remove(LAUNCHED_AT_TAG);
+            if (entity instanceof Mob mob && aiPaused) {
+                mob.setNoAi(data.getBoolean(PREVIOUS_NO_AI_TAG));
+            }
+            data.remove(LAUNCHED_TAG);
+            data.remove(LAUNCHED_AT_TAG);
+            data.remove(PREVIOUS_NO_AI_TAG);
         }
     }
 }
