@@ -33,7 +33,7 @@ public final class MobFlightState {
         }
 
         long age = entity.level.getGameTime() - data.getLong(LAUNCHED_AT_TAG);
-        if (entity.onGround || entity.isInWater() || age > MAX_MARKER_TICKS) {
+        if (entity.isOnGround() || entity.isInWater() || age > MAX_MARKER_TICKS) {
             if (entity instanceof Mob mob && aiPaused) {
                 mob.setNoAi(data.getBoolean(PREVIOUS_NO_AI_TAG));
             }
