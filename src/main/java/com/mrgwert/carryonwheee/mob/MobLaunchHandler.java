@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.Mth;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -102,7 +103,14 @@ public final class MobLaunchHandler {
     }
 
     private static boolean launch(ServerPlayer player, LivingEntity entity, double blocksPerTick, double chargeProgress) {
-        Vec3 direction = player.getLookAngle().normalize();
+        // Use the player's full yaw + pitch so looking down/up affects the initial impulse.
+        float yaw = player.getYRot() * ((float) Math.PI / 180.0F);
+        float pitch = player.getXRot() * ((float) Math.PI / 180.0F);
+        Vec3 direction = new Vec3(
+                -Mth.sin(yaw) * Mth.cos(pitch),
+                -Mth.sin(pitch),
+                Mth.cos(yaw) * Mth.cos(pitch)
+        ).normalize();
         Vec3 spawnPosition = findSpawnPosition(player, entity, direction);
         if (spawnPosition == null) {
             return false;
@@ -183,7 +191,7 @@ public final class MobLaunchHandler {
         for (double distance = forward + 1.0D; distance >= 0.35D; distance -= 0.1D) {
             Vec3 candidate = new Vec3(
                     player.getX() + direction.x * distance,
-                    startY + direction.y * Math.min(distance, 0.5D),
+                    startY + direction.y * distance,
                     player.getZ() + direction.z * distance
             );
             AABB box = entity.getBoundingBox().move(
