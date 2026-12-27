@@ -84,8 +84,9 @@ public final class MobLaunchHandler {
             return;
         }
 
-        double chargeTimeTicks = Math.max(1.0D, WheeeConfig.CHARGE_TIME.get() * 20.0D);
-        double progress = Math.min(1.0D, chargeTicks / chargeTimeTicks);
+        double chargeTimeTicks = Math.max(minChargeTicks + 1.0D, WheeeConfig.CHARGE_TIME.get() * 20.0D);
+        double progress = Math.max(0.0D,
+                Math.min(1.0D, (chargeTicks - minChargeTicks) / (chargeTimeTicks - minChargeTicks)));
         double minSpeed = WheeeConfig.MIN_LAUNCH_SPEED.get();
         double maxSpeed = Math.max(minSpeed, WheeeConfig.MAX_LAUNCH_SPEED.get());
         double blocksPerSecond = minSpeed + (maxSpeed - minSpeed) * progress;
