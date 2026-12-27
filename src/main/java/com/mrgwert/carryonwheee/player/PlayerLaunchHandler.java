@@ -5,10 +5,7 @@ import com.mrgwert.carryonwheee.compat.CarryOnAccess;
 import com.mrgwert.carryonwheee.config.WheeeConfig;
 import com.mrgwert.carryonwheee.network.WheeeChargeEvent;
 import com.mrgwert.carryonwheee.network.NetworkHandler;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -18,7 +15,6 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
 import java.util.Map;
@@ -129,7 +125,7 @@ public final class PlayerLaunchHandler {
                     target.getGameProfile().getName(), carrier.getGameProfile().getName());
         }
 
-        playLaunchSound(target);
+        NetworkHandler.sendLaunchSound(target);
         return true;
     }
 
@@ -154,20 +150,6 @@ public final class PlayerLaunchHandler {
             }
         }
         return null;
-    }
-
-    private static void playLaunchSound(ServerPlayer target) {
-        if (!WheeeConfig.ENABLE_LAUNCH_SOUND.get()) {
-            return;
-        }
-
-        SoundEvent sound = ForgeRegistries.SOUND_EVENTS.getValue(
-                new ResourceLocation("minecraft", "entity.item.pickup")
-        );
-        if (sound != null) {
-            target.getLevel().playSound(null, target.blockPosition(), sound,
-                    SoundSource.PLAYERS, 0.25F, 1.0F);
-        }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
