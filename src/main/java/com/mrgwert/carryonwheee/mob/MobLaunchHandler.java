@@ -121,7 +121,8 @@ public final class MobLaunchHandler {
                 MobFlightState.PREVIOUS_NO_GRAVITY_TAG, entity.isNoGravity());
         entity.setNoGravity(false);
         entity.setDeltaMovement(Vec3.ZERO);
-        entity.getPersistentData().putBoolean(LAUNCHED_TAG, true);\n        entity.getPersistentData().putDouble(CHARGE_PROGRESS_TAG, chargeProgress);
+        entity.getPersistentData().putBoolean(LAUNCHED_TAG, true);
+        entity.getPersistentData().putDouble(CHARGE_PROGRESS_TAG, chargeProgress);\n        entity.getPersistentData().putDouble(CHARGE_PROGRESS_TAG, chargeProgress);
         entity.getPersistentData().putLong(LAUNCHED_AT_TAG, player.level.getGameTime());
         if (entity instanceof Mob mob) {
             entity.getPersistentData().putBoolean(PREVIOUS_NO_AI_TAG, mob.isNoAi());
