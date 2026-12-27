@@ -3,10 +3,9 @@ package com.mrgwert.carryonwheee.mob;
 import com.mrgwert.carryonwheee.compat.CarryOnAccess;
 import com.mrgwert.carryonwheee.config.WheeeConfig;
 import com.mrgwert.carryonwheee.network.WheeeChargeEvent;
+import com.mrgwert.carryonwheee.network.NetworkHandler;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -176,7 +175,7 @@ public final class MobLaunchHandler {
                     player.getGameProfile().getName());
         }
 
-        playLaunchSound(player, entity);
+        NetworkHandler.sendLaunchSound(entity);
         return true;
     }
 
@@ -214,26 +213,6 @@ public final class MobLaunchHandler {
 
         List<? extends String> blacklist = WheeeConfig.ENTITY_BLACKLIST.get();
         return blacklist.contains(id.toString());
-    }
-
-    private static void playLaunchSound(ServerPlayer player, Entity entity) {
-        if (!WheeeConfig.ENABLE_LAUNCH_SOUND.get()) {
-            return;
-        }
-
-        SoundEvent sound = ForgeRegistries.SOUND_EVENTS.getValue(
-                new ResourceLocation("minecraft", "entity.item.pickup")
-        );
-        if (sound != null) {
-            player.getLevel().playSound(
-                    null,
-                    entity.blockPosition(),
-                    sound,
-                    SoundSource.PLAYERS,
-                    0.25F,
-                    1.0F
-            );
-        }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
