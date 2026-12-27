@@ -14,7 +14,7 @@ A Carry On addon that lets players charge and launch carried mobs and players.
 [[dependencies.${mod_id}]]
 modId="forge"
 mandatory=true
-versionRange="[${forge_version},)"
+versionRange="[43,)"
 ordering="NONE"
 side="BOTH"
 
