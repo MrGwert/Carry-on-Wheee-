@@ -49,17 +49,6 @@ public final class ClientChargeInput {
         }
         wasCharging = attackDown;
 
-        // Only send input while airborne. The server ignores packets unless
-        // this player is currently marked as launched by Carry On: Wheee!.
-        if (!minecraft.player.isOnGround() && !minecraft.player.isFallFlying()) {
-            float strafe = (minecraft.options.keyRight.isDown() ? 1.0F : 0.0F)
-                    - (minecraft.options.keyLeft.isDown() ? 1.0F : 0.0F);
-            float forward = (minecraft.options.keyUp.isDown() ? 1.0F : 0.0F)
-                    - (minecraft.options.keyDown.isDown() ? 1.0F : 0.0F);
-            if (strafe != 0.0F || forward != 0.0F) {
-                NetworkHandler.sendSteering(strafe, forward);
-            }
-        }
     }
 
     public static boolean isCharging() {
