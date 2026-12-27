@@ -1,6 +1,7 @@
 package com.mrgwert.carryonwheee.network;
 
 import com.mrgwert.carryonwheee.CarryOnWheee;
+import com.mrgwert.carryonwheee.config.WheeeConfig;
 import com.mrgwert.carryonwheee.client.ClientPlayerFlightState;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -57,7 +58,11 @@ public final class NetworkHandler {
     }
 
     public static void sendPlayerFlightState(ServerPlayer target, boolean launched) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> target), new PlayerFlightStatePacket(launched));
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> target), new PlayerFlightStatePacket(
+                launched,
+                launched ? WheeeConfig.PLAYER_AIR_CONTROL.get().floatValue() : 0.0F,
+                WheeeConfig.ALLOW_ELYTRA_WHILE_FLYING.get()
+        ));
     }
 
     private static void post(ServerPlayer player, WheeeChargeEvent.Action action) {
@@ -110,22 +115,30 @@ public final class NetworkHandler {
 
     private static final class PlayerFlightStatePacket {
         private final boolean launched;
+        private final float airControl;
+        private final boolean allowElytra;
 
-        private PlayerFlightStatePacket(boolean launched) {
+        private PlayerFlightStatePacket(boolean launched, float airControl, boolean allowElytra) {
             this.launched = launched;
+            this.airControl = airControl;
+            this.allowElytra = allowElytra;
         }
 
         private PlayerFlightStatePacket(FriendlyByteBuf buffer) {
             this.launched = buffer.readBoolean();
+            this.airControl = buffer.readFloat();
+            this.allowElytra = buffer.readBoolean();
         }
 
         private void encode(FriendlyByteBuf buffer) {
             buffer.writeBoolean(launched);
+            buffer.writeFloat(airControl);
+            buffer.writeBoolean(allowElytra);
         }
 
         private void handle(Supplier<NetworkEvent.Context> contextSupplier) {
             NetworkEvent.Context context = contextSupplier.get();
-            context.enqueueWork(() -> ClientPlayerFlightState.setLaunched(launched));
+            context.enqueueWork(() -> ClientPlayerFlightState.setState(launched, airControl, allowElytra));
             context.setPacketHandled(true);
         }
     }
