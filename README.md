@@ -22,24 +22,34 @@ The mob's initial velocity follows the full three-dimensional view direction, in
 - Minimum press: 0.15 seconds.
 - HUD: five stepped vertical bars, scaled to 50% while preserving their centre and screen position.
 - Physics: vanilla gravity, collisions and fall damage.
-- Launch sound: vanilla `minecraft:entity.item.pickup`.
+- Launch sound: vanilla `minecraft:entity.item.pickup`, played locally according to each client's sound preference.
 - Mob AI and gravity are restored when flight ends.
 - Mob impact damage: 4.0 damage at 50% charge or above; mob-to-mob impacts also push the struck mob away.
 - Player air-control multiplier: 0.15; vanilla elytra control remains available.
 
 ## Configuration
 
-The common configuration is `config/carryon_wheee.toml` inside the active Minecraft instance folder.
+Server/shared gameplay settings are stored in `config/carryon_wheee.toml` inside the active Minecraft instance folder.
 
-The client-only animation settings are stored in `config/carryon_wheee-client.toml`:
+All presentation and local sound settings are in `config/carryon_wheee-client.toml`. This client-only file now contains the complete `[visual]` section, the `[mobShake]` section, and the `[sound]` section:
 
 ```toml
+[visual]
+showChargeIndicator = true
+indicatorSegments = 5
+indicatorOffset = 10
+enableEntitySway = true
+entitySwayStrength = 1.0
+
 [mobShake]
 frequency = 1.0
 amplitude = 1.0
+
+[sound]
+enableLaunchSound = true
 ```
 
-Both values are multipliers. `1.0` preserves the default shake; `0.0` disables the corresponding component; values up to `5.0` are allowed. Edit this file and restart the client to apply changes.
+The client controls can be changed independently by each player. In multiplayer, disabling `enableLaunchSound` silences the launch sound only for that client; other players' sound settings are unaffected. Shake multipliers accept values from `0.0` to `5.0`; `1.0` preserves the default. Edit the client file and restart the game to apply changes.
 
 ## Build
 
