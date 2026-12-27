@@ -114,9 +114,7 @@ public final class MobLaunchHandler {
         entity.setNoGravity(false);
         entity.hurtMarked = true;
 
-        if (WheeeConfig.PREVENT_RELAUNCH.get()) {
-            entity.getPersistentData().putBoolean(LAUNCHED_TAG, true);
-        }
+        entity.getPersistentData().putBoolean(LAUNCHED_TAG, true);
         entity.getPersistentData().putLong(LAUNCHED_AT_TAG, player.level.getGameTime());
         if (entity instanceof Mob mob) {
             entity.getPersistentData().putBoolean(PREVIOUS_NO_AI_TAG, mob.isNoAi());
@@ -208,9 +206,22 @@ public final class MobLaunchHandler {
         }
 
         Entity target = event.getTarget();
-        if (target.getPersistentData().getBoolean(LAUNCHED_TAG)) {
+        if (!target.getPersistentData().getBoolean(LAUNCHED_TAG)) {
+            return;
+        }
+
+        if (WheeeConfig.PREVENT_RELAUNCH.get()) {
             event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
             event.setCanceled(true);
+            return;
         }
+
+        if (target instanceof Mob mob && target.getPersistentData().contains(PREVIOUS_NO_AI_TAG)) {
+            mob.setNoAi(target.getPersistentData().getBoolean(PREVIOUS_NO_AI_TAG));
+        }
+        target.getPersistentData().remove(LAUNCHED_TAG);
+        target.getPersistentData().remove(LAUNCHED_AT_TAG);
+        target.getPersistentData().remove(PREVIOUS_NO_AI_TAG);
+
     }
 }
