@@ -51,7 +51,7 @@ public final class ClientChargeInput {
 
         // Only send input while airborne. The server ignores packets unless
         // this player is currently marked as launched by Carry On: Wheee!.
-        if (!minecraft.player.onGround() && !minecraft.player.isFallFlying()) {
+        if (!minecraft.player.onGround && !minecraft.player.isFallFlying()) {
             float strafe = (minecraft.options.keyRight.isDown() ? 1.0F : 0.0F)
                     - (minecraft.options.keyLeft.isDown() ? 1.0F : 0.0F);
             float forward = (minecraft.options.keyUp.isDown() ? 1.0F : 0.0F)
