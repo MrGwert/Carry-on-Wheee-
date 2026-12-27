@@ -38,6 +38,12 @@ public final class NetworkHandler {
                 .decoder(ReleaseChargePacket::new)
                 .consumerMainThread(ReleaseChargePacket::handle)
                 .add();
+
+        CHANNEL.messageBuilder(SteeringPacket.class, packetId++)
+                .encoder(SteeringPacket::encode)
+                .decoder(SteeringPacket::new)
+                .consumerMainThread(SteeringPacket::handle)
+                .add();
     }
 
     public static void sendStart() {
@@ -48,8 +54,17 @@ public final class NetworkHandler {
         CHANNEL.send(PacketDistributor.SERVER.noArg(), new ReleaseChargePacket());
     }
 
+    public static void sendSteering(float strafe, float forward) {
+        CHANNEL.send(PacketDistributor.SERVER.noArg(), new SteeringPacket(strafe, forward));
+    }
+
     private static void post(ServerPlayer player, WheeeChargeEvent.Action action) {
         MinecraftForge.EVENT_BUS.post(new WheeeChargeEvent(player, action));
+    }
+
+    private static void postSteering(ServerPlayer player, float strafe, float forward) {
+        MinecraftForge.EVENT_BUS.post(new com.mrgwert.carryonwheee.player.PlayerSteeringEvent(
+                player, strafe, forward));
     }
 
     private static final class StartChargePacket {
@@ -68,6 +83,39 @@ public final class NetworkHandler {
                 ServerPlayer sender = context.getSender();
                 if (sender != null) {
                     post(sender, WheeeChargeEvent.Action.START);
+                }
+            });
+            context.setPacketHandled(true);
+        }
+    }
+
+    private static final class SteeringPacket {
+        private final float strafe;
+        private final float forward;
+
+        private SteeringPacket(float strafe, float forward) {
+            this.strafe = strafe;
+            this.forward = forward;
+        }
+
+        private SteeringPacket(FriendlyByteBuf buffer) {
+            this.strafe = buffer.readFloat();
+            this.forward = buffer.readFloat();
+        }
+
+        private void encode(FriendlyByteBuf buffer) {
+            buffer.writeFloat(strafe);
+            buffer.writeFloat(forward);
+        }
+
+        private void handle(Supplier<NetworkEvent.Context> contextSupplier) {
+            NetworkEvent.Context context = contextSupplier.get();
+            context.enqueueWork(() -> {
+                ServerPlayer sender = context.getSender();
+                if (sender != null) {
+                    postSteering(sender,
+                            Math.max(-1.0F, Math.min(1.0F, strafe)),
+                            Math.max(-1.0F, Math.min(1.0F, forward)));
                 }
             });
             context.setPacketHandled(true);
