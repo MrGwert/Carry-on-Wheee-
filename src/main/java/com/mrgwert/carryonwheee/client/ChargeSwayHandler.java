@@ -26,12 +26,12 @@ public final class ChargeSwayHandler {
     public static void pushSway(RenderHandEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null
-                || !WheeeConfig.ENABLE_ENTITY_SWAY.get()
+                || !WheeeConfig.MOB_SHAKE_ENABLED.get()
                 || !ClientChargeInput.isCharging()
                 || !CarryOnAccess.isCarrying(minecraft.player, "ENTITY")) return;
 
         float progress = ClientChargeInput.getChargeProgress();
-        float strength = WheeeConfig.ENTITY_SWAY_STRENGTH.get().floatValue();
+        float strength = WheeeConfig.MOB_SHAKE_STRENGTH.get().floatValue();
         float frequencyMultiplier = WheeeConfig.MOB_SHAKE_FREQUENCY.get().floatValue();
         float amplitudeMultiplier = WheeeConfig.MOB_SHAKE_AMPLITUDE.get().floatValue();
 

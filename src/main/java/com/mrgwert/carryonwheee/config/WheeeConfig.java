@@ -13,11 +13,6 @@ public final class WheeeConfig {
     public static final ForgeConfigSpec.DoubleValue MAX_LAUNCH_SPEED;
     public static final ForgeConfigSpec.DoubleValue CHARGE_TIME;
     public static final ForgeConfigSpec.DoubleValue MIN_CHARGE_TIME;
-    public static final ForgeConfigSpec.BooleanValue SHOW_CHARGE_INDICATOR;
-    public static final ForgeConfigSpec.IntValue INDICATOR_SEGMENTS;
-    public static final ForgeConfigSpec.IntValue INDICATOR_OFFSET;
-    public static final ForgeConfigSpec.BooleanValue ENABLE_ENTITY_SWAY;
-    public static final ForgeConfigSpec.DoubleValue ENTITY_SWAY_STRENGTH;
     public static final ForgeConfigSpec.DoubleValue PLAYER_AIR_CONTROL;
     public static final ForgeConfigSpec.BooleanValue ALLOW_ITEM_USE_WHILE_FLYING;
     public static final ForgeConfigSpec.BooleanValue ALLOW_ELYTRA_WHILE_FLYING;
@@ -25,12 +20,25 @@ public final class WheeeConfig {
     public static final ForgeConfigSpec.DoubleValue MOB_IMPACT_DAMAGE;
     public static final ForgeConfigSpec.DoubleValue MOB_IMPACT_KNOCKBACK;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> ENTITY_BLACKLIST;
-    public static final ForgeConfigSpec.BooleanValue ENABLE_LAUNCH_SOUND;
     public static final ForgeConfigSpec.BooleanValue SERVER_AUTHORITATIVE_PHYSICS;
     public static final ForgeConfigSpec.BooleanValue SYNCHRONIZE_ENTITY_MOTION;
     public static final ForgeConfigSpec.BooleanValue HANDLE_CHUNK_TRANSITIONS;
+
+    // Client-only charge indicator settings.
+    public static final ForgeConfigSpec.BooleanValue CHARGE_INDICATOR_ENABLED;
+    public static final ForgeConfigSpec.IntValue CHARGE_INDICATOR_SEGMENTS;
+    public static final ForgeConfigSpec.IntValue CHARGE_INDICATOR_X_OFFSET;
+    public static final ForgeConfigSpec.IntValue CHARGE_INDICATOR_Y_OFFSET_FROM_BOTTOM;
+    public static final ForgeConfigSpec.IntValue CHARGE_INDICATOR_WIDTH;
+    public static final ForgeConfigSpec.IntValue CHARGE_INDICATOR_HEIGHT;
+
+    // All charge-sway settings are grouped together because they control one effect.
+    public static final ForgeConfigSpec.BooleanValue MOB_SHAKE_ENABLED;
+    public static final ForgeConfigSpec.DoubleValue MOB_SHAKE_STRENGTH;
     public static final ForgeConfigSpec.DoubleValue MOB_SHAKE_FREQUENCY;
     public static final ForgeConfigSpec.DoubleValue MOB_SHAKE_AMPLITUDE;
+
+    public static final ForgeConfigSpec.BooleanValue ENABLE_LAUNCH_SOUND;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -65,20 +73,40 @@ public final class WheeeConfig {
         COMMON_SPEC = builder.build();
 
         ForgeConfigSpec.Builder clientBuilder = new ForgeConfigSpec.Builder();
-        clientBuilder.push("visual");
-        SHOW_CHARGE_INDICATOR = clientBuilder.define("showChargeIndicator", true);
-        INDICATOR_SEGMENTS = clientBuilder.defineInRange("indicatorSegments", 5, 1, 20);
-        INDICATOR_OFFSET = clientBuilder.defineInRange("indicatorOffset", 10, 0, 100);
-        ENABLE_ENTITY_SWAY = clientBuilder.define("enableEntitySway", true);
-        ENTITY_SWAY_STRENGTH = clientBuilder.defineInRange("entitySwayStrength", 1.0D, 0.0D, 5.0D);
+
+        clientBuilder.push("chargeIndicator");
+        CHARGE_INDICATOR_ENABLED = clientBuilder
+                .comment("Show or hide the charge indicator.")
+                .define("enabled", true);
+        CHARGE_INDICATOR_SEGMENTS = clientBuilder
+                .comment("Number of bars to show (1 to 5).")
+                .defineInRange("segments", 5, 1, 5);
+        CHARGE_INDICATOR_X_OFFSET = clientBuilder
+                .comment("Horizontal position offset in GUI pixels from the screen centre; positive moves right.")
+                .defineInRange("xOffset", 0, -10000, 10000);
+        CHARGE_INDICATOR_Y_OFFSET_FROM_BOTTOM = clientBuilder
+                .comment("Vertical position measured in GUI pixels upward from the bottom edge; negative moves below the edge.")
+                .defineInRange("yOffsetFromBottom", 64, -10000, 10000);
+        CHARGE_INDICATOR_WIDTH = clientBuilder
+                .comment("Indicator width in GUI pixels.")
+                .defineInRange("width", 50, 1, 1000);
+        CHARGE_INDICATOR_HEIGHT = clientBuilder
+                .comment("Indicator height in GUI pixels.")
+                .defineInRange("height", 21, 1, 1000);
         clientBuilder.pop();
 
         clientBuilder.push("mobShake");
+        MOB_SHAKE_ENABLED = clientBuilder
+                .comment("Enable or disable the carried mob's charge shake.")
+                .define("enabled", true);
+        MOB_SHAKE_STRENGTH = clientBuilder
+                .comment("Base shake strength multiplier.")
+                .defineInRange("strength", 1.0D, 0.0D, 5.0D);
         MOB_SHAKE_FREQUENCY = clientBuilder
-                .comment("Shake frequency multiplier while charging; 1.0 keeps the current default curve.")
+                .comment("Shake frequency multiplier; the wobble still speeds up with charge.")
                 .defineInRange("frequency", 1.0D, 0.0D, 5.0D);
         MOB_SHAKE_AMPLITUDE = clientBuilder
-                .comment("Shake amplitude multiplier while charging; 1.0 keeps the current default motion.")
+                .comment("Additional shake amplitude multiplier.")
                 .defineInRange("amplitude", 1.0D, 0.0D, 5.0D);
         clientBuilder.pop();
 
