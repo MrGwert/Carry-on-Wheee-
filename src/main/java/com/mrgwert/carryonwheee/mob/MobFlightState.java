@@ -15,19 +15,19 @@ import java.util.Comparator;
 
 /**
  * Tracks thrown mobs on the logical server, applies impact damage and restores
- * the mob's original AI state when its flight ends or becomes stuck.
+ * the mob's original AI and gravity settings when its flight ends.
  */
 @Mod.EventBusSubscriber(modid = "carryon_wheee")
 public final class MobFlightState {
     private static final String LAUNCHED_TAG = "carryon_wheee_launched";
     private static final String LAUNCHED_AT_TAG = "carryon_wheee_launched_at";
     private static final String PREVIOUS_NO_AI_TAG = "carryon_wheee_previous_no_ai";
+    public static final String PREVIOUS_NO_GRAVITY_TAG = "carryon_wheee_previous_no_gravity";
     public static final String LAST_VX_TAG = "carryon_wheee_last_vx";
     public static final String LAST_VY_TAG = "carryon_wheee_last_vy";
     public static final String LAST_VZ_TAG = "carryon_wheee_last_vz";
     public static final String STALLED_TICKS_TAG = "carryon_wheee_stalled_ticks";
 
-    private static final long MAX_MARKER_TICKS = 1200L;
     private static final int MAX_STALLED_TICKS = 10;
     private static final double MIN_IMPACT_SPEED = 0.05D;
     private static final double STALLED_SPEED_SQR = 0.0025D;
@@ -45,19 +45,35 @@ public final class MobFlightState {
 
         CompoundTag data = entity.getPersistentData();
         boolean launched = data.getBoolean(LAUNCHED_TAG);
-        boolean aiPaused = data.contains(PREVIOUS_NO_AI_TAG);
-        if (!launched && !aiPaused) {
+        boolean hasFlightSnapshot = data.contains(PREVIOUS_NO_AI_TAG)
+                || data.contains(PREVIOUS_NO_GRAVITY_TAG);
+        if (!launched && !hasFlightSnapshot) {
             return;
         }
 
-        long age = entity.level.getGameTime() - data.getLong(LAUNCHED_AT_TAG);
-        Vec3 previousMotion = readLastMotion(data, entity.getDeltaMovement());
-        double impactSpeed = previousMotion.length();
-
-        if (!entity.isAlive() || age > MAX_MARKER_TICKS) {
+        if (!entity.isAlive()) {
             finishFlight(entity, data);
             return;
         }
+
+        if (entity instanceof Mob flyingMob) {
+            /*
+             * No-AI mobs do not run normal LivingEntity travel in 1.19.2.
+             * That suppresses the launch impulse and gravity as well as AI.
+             * Keep the mob's physics active, while clearing AI movement intent.
+             */
+            flyingMob.setNoAi(false);
+            flyingMob.setNoGravity(false);
+            flyingMob.getNavigation().stop();
+            flyingMob.setTarget(null);
+            flyingMob.setAggressive(false);
+            flyingMob.setXxa(0.0F);
+            flyingMob.setYya(0.0F);
+            flyingMob.setZza(0.0F);
+        }
+
+        Vec3 previousMotion = readLastMotion(data, entity.getDeltaMovement());
+        double impactSpeed = previousMotion.length();
 
         if (entity instanceof Mob thrownMob && impactSpeed >= MIN_IMPACT_SPEED) {
             Mob hitMob = findCollidingMob(thrownMob);
@@ -88,8 +104,7 @@ public final class MobFlightState {
             int stalledTicks = data.getInt(STALLED_TICKS_TAG) + 1;
             data.putInt(STALLED_TICKS_TAG, stalledTicks);
             if (stalledTicks >= MAX_STALLED_TICKS) {
-                // A mob that has stopped moving in mid-air must not remain
-                // permanently locked against Carry On pickup.
+                // Release a genuinely stopped entity instead of leaving it locked.
                 finishFlight(entity, data);
                 return;
             }
@@ -135,8 +150,6 @@ public final class MobFlightState {
         hitMob.setDeltaMovement(hitMob.getDeltaMovement().add(targetImpulse));
         hitMob.hurtMarked = true;
 
-        // Give the thrown mob a small rebound instead of letting it remain
-        // embedded against the target while its AI is paused.
         Vec3 rebound = away.scale(-Math.max(0.05D, impactSpeed * 0.25D))
                 .add(0.0D, Math.max(0.04D, incomingMotion.y * 0.15D), 0.0D);
         thrownMob.setDeltaMovement(rebound);
@@ -154,14 +167,22 @@ public final class MobFlightState {
         );
     }
 
+    public static void finishFlight(LivingEntity entity) {
+        finishFlight(entity, entity.getPersistentData());
+    }
+
     private static void finishFlight(LivingEntity entity, CompoundTag data) {
         if (entity instanceof Mob mob && data.contains(PREVIOUS_NO_AI_TAG)) {
             mob.setNoAi(data.getBoolean(PREVIOUS_NO_AI_TAG));
+        }
+        if (data.contains(PREVIOUS_NO_GRAVITY_TAG)) {
+            entity.setNoGravity(data.getBoolean(PREVIOUS_NO_GRAVITY_TAG));
         }
 
         data.remove(LAUNCHED_TAG);
         data.remove(LAUNCHED_AT_TAG);
         data.remove(PREVIOUS_NO_AI_TAG);
+        data.remove(PREVIOUS_NO_GRAVITY_TAG);
         data.remove(LAST_VX_TAG);
         data.remove(LAST_VY_TAG);
         data.remove(LAST_VZ_TAG);
