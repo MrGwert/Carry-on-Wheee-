@@ -28,6 +28,6 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="carryon"
 mandatory=true
-versionRange="[${carryon_version},${carryon_version}]"
+versionRange="[${carryon_version}]"
 ordering="AFTER"
 side="BOTH"
