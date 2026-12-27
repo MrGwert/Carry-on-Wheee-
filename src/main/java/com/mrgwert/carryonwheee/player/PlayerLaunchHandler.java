@@ -175,7 +175,8 @@ public final class PlayerLaunchHandler {
         }
 
         Entity target = event.getTarget();
-        if (target instanceof Player
+        if (WheeeConfig.PREVENT_RELAUNCH.get()
+                && target instanceof Player
                 && target.getPersistentData().getBoolean(LAUNCHED_TAG)) {
             event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
             event.setCanceled(true);
