@@ -16,6 +16,8 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
+import com.mojang.logging.LogUtils;
+import org.slf4j.Logger;
 
 import java.util.List;
 import java.util.Map;
@@ -28,6 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @Mod.EventBusSubscriber(modid = "carryon_wheee")
 public final class MobLaunchHandler {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<UUID, Integer> CHARGE_START_TICK = new ConcurrentHashMap<>();
     private static final String LAUNCHED_TAG = "carryon_wheee_launched";
     private static final String LAUNCHED_AT_TAG = "carryon_wheee_launched_at";
@@ -115,10 +118,8 @@ public final class MobLaunchHandler {
         if (!CarryOnAccess.clearCarriedEntity(player)) {
             // The entity is already safely in the world. Log an error rather than
             // silently deleting it; the server operator can inspect the log.
-            player.serverLevel().getServer().getLogger().error(
-                    "Carry On: Wheee! spawned a launched entity but could not clear Carry On data for {}",
-                    player.getGameProfile().getName()
-            );
+            LOGGER.error("Carry On: Wheee! spawned a launched entity but could not clear Carry On data for {}",
+                    player.getGameProfile().getName());
         }
 
         playLaunchSound(player, entity);
