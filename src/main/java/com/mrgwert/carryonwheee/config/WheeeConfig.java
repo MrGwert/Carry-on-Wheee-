@@ -1,11 +1,11 @@
 package com.mrgwert.carryonwheee.config;
 
 import net.minecraftforge.common.ForgeConfigSpec;
-
 import java.util.List;
 
 public final class WheeeConfig {
     public static final ForgeConfigSpec COMMON_SPEC;
+    public static final ForgeConfigSpec CLIENT_SPEC;
 
     public static final ForgeConfigSpec.BooleanValue ALLOW_MOB_LAUNCH;
     public static final ForgeConfigSpec.BooleanValue ALLOW_PLAYER_LAUNCH;
@@ -29,10 +29,11 @@ public final class WheeeConfig {
     public static final ForgeConfigSpec.BooleanValue SERVER_AUTHORITATIVE_PHYSICS;
     public static final ForgeConfigSpec.BooleanValue SYNCHRONIZE_ENTITY_MOTION;
     public static final ForgeConfigSpec.BooleanValue HANDLE_CHUNK_TRANSITIONS;
+    public static final ForgeConfigSpec.DoubleValue MOB_SHAKE_FREQUENCY;
+    public static final ForgeConfigSpec.DoubleValue MOB_SHAKE_AMPLITUDE;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
-
         builder.push("general");
         ALLOW_MOB_LAUNCH = builder.define("allowMobLaunch", true);
         ALLOW_PLAYER_LAUNCH = builder.define("allowPlayerLaunch", true);
@@ -73,10 +74,19 @@ public final class WheeeConfig {
         SYNCHRONIZE_ENTITY_MOTION = builder.define("synchronizeEntityMotion", true);
         HANDLE_CHUNK_TRANSITIONS = builder.define("handleChunkTransitions", true);
         builder.pop();
-
         COMMON_SPEC = builder.build();
+
+        ForgeConfigSpec.Builder clientBuilder = new ForgeConfigSpec.Builder();
+        clientBuilder.push("mobShake");
+        MOB_SHAKE_FREQUENCY = clientBuilder
+                .comment("Shake frequency multiplier while charging; 1.0 keeps the current default curve.")
+                .defineInRange("frequency", 1.0D, 0.0D, 5.0D);
+        MOB_SHAKE_AMPLITUDE = clientBuilder
+                .comment("Shake amplitude multiplier while charging; 1.0 keeps the current default motion.")
+                .defineInRange("amplitude", 1.0D, 0.0D, 5.0D);
+        clientBuilder.pop();
+        CLIENT_SPEC = clientBuilder.build();
     }
 
-    private WheeeConfig() {
-    }
+    private WheeeConfig() {}
 }

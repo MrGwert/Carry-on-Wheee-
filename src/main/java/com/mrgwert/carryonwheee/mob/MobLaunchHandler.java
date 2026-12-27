@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.Mth;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -37,6 +38,7 @@ public final class MobLaunchHandler {
     private static final String LAUNCHED_TAG = "carryon_wheee_launched";
     private static final String LAUNCHED_AT_TAG = "carryon_wheee_launched_at";
     private static final String PREVIOUS_NO_AI_TAG = "carryon_wheee_previous_no_ai";
+    public static final String CHARGE_PROGRESS_TAG = "carryon_wheee_charge_progress";
 
     private MobLaunchHandler() {
     }
@@ -97,11 +99,18 @@ public final class MobLaunchHandler {
         double maxSpeed = Math.max(minSpeed, WheeeConfig.MAX_LAUNCH_SPEED.get());
         double blocksPerSecond = minSpeed + (maxSpeed - minSpeed) * progress;
 
-        launch(player, living, blocksPerSecond / 20.0D);
+        launch(player, living, blocksPerSecond / 20.0D, progress);
     }
 
-    private static boolean launch(ServerPlayer player, LivingEntity entity, double blocksPerTick) {
-        Vec3 direction = player.getLookAngle().normalize();
+    private static boolean launch(ServerPlayer player, LivingEntity entity, double blocksPerTick, double chargeProgress) {
+        // Use the player's full yaw + pitch so looking down/up affects the initial impulse.
+        float yaw = player.getYRot() * ((float) Math.PI / 180.0F);
+        float pitch = player.getXRot() * ((float) Math.PI / 180.0F);
+        Vec3 direction = new Vec3(
+                -Mth.sin(yaw) * Mth.cos(pitch),
+                -Mth.sin(pitch),
+                Mth.cos(yaw) * Mth.cos(pitch)
+        ).normalize();
         Vec3 spawnPosition = findSpawnPosition(player, entity, direction);
         if (spawnPosition == null) {
             return false;
@@ -122,6 +131,7 @@ public final class MobLaunchHandler {
         entity.setNoGravity(false);
         entity.setDeltaMovement(Vec3.ZERO);
         entity.getPersistentData().putBoolean(LAUNCHED_TAG, true);
+        entity.getPersistentData().putDouble(CHARGE_PROGRESS_TAG, chargeProgress);
         entity.getPersistentData().putLong(LAUNCHED_AT_TAG, player.level.getGameTime());
         if (entity instanceof Mob mob) {
             entity.getPersistentData().putBoolean(PREVIOUS_NO_AI_TAG, mob.isNoAi());
@@ -181,7 +191,7 @@ public final class MobLaunchHandler {
         for (double distance = forward + 1.0D; distance >= 0.35D; distance -= 0.1D) {
             Vec3 candidate = new Vec3(
                     player.getX() + direction.x * distance,
-                    startY + direction.y * Math.min(distance, 0.5D),
+                    startY + direction.y * distance,
                     player.getZ() + direction.z * distance
             );
             AABB box = entity.getBoundingBox().move(

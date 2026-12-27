@@ -12,10 +12,9 @@ public final class CarryOnWheee {
 
     public CarryOnWheee() {
         ModLoadingContext.get().registerConfig(
-                ModConfig.Type.COMMON,
-                WheeeConfig.COMMON_SPEC,
-                "carryon_wheee.toml"
-        );
+                ModConfig.Type.COMMON, WheeeConfig.COMMON_SPEC, "carryon_wheee.toml");
+        ModLoadingContext.get().registerConfig(
+                ModConfig.Type.CLIENT, WheeeConfig.CLIENT_SPEC, "carryon_wheee-client.toml");
         NetworkHandler.register();
     }
 }
