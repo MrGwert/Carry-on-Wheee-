@@ -118,7 +118,7 @@ public final class MobLaunchHandler {
         }
 
         // Add the reconstructed entity before clearing Carry On's synchronized NBT.
-        if (!player.serverLevel().addFreshEntity(entity)) {
+        if (!player.getLevel().addFreshEntity(entity)) {
             entity.getPersistentData().remove(LAUNCHED_TAG);
             entity.getPersistentData().remove(LAUNCHED_AT_TAG);
             if (entity instanceof Mob mob) {
@@ -158,7 +158,7 @@ public final class MobLaunchHandler {
                     candidate.y - entity.getY(),
                     candidate.z - entity.getZ()
             );
-            if (player.serverLevel().noCollision(entity, box)) {
+            if (player.getLevel().noCollision(entity, box)) {
                 return candidate;
             }
         }
@@ -184,7 +184,7 @@ public final class MobLaunchHandler {
                 new ResourceLocation("minecraft", "entity.item.pickup")
         );
         if (sound != null) {
-            player.serverLevel().playSound(
+            player.getLevel().playSound(
                     null,
                     entity.blockPosition(),
                     sound,
