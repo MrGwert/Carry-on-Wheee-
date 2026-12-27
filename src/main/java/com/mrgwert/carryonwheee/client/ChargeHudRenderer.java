@@ -47,11 +47,10 @@ public final class ChargeHudRenderer {
         // Y is the distance upward from the bottom edge.
         float centerX = screenWidth / 2.0F + WheeeConfig.CHARGE_INDICATOR_X_OFFSET.get();
         float centerY = screenHeight - WheeeConfig.CHARGE_INDICATOR_Y_OFFSET_FROM_BOTTOM.get();
-        float scaleX = WheeeConfig.CHARGE_INDICATOR_WIDTH.get() / (float) BASE_TOTAL_WIDTH;
-        float scaleY = WheeeConfig.CHARGE_INDICATOR_HEIGHT.get() / (float) BASE_HEIGHT;
-
         int barCount = Math.max(1, Math.min(MAX_BAR_COUNT, WheeeConfig.CHARGE_INDICATOR_SEGMENTS.get()));
         int totalWidth = barCount * BASE_BAR_WIDTH + (barCount - 1) * BASE_BAR_GAP;
+        float scaleX = WheeeConfig.CHARGE_INDICATOR_WIDTH.get() / (float) totalWidth;
+        float scaleY = WheeeConfig.CHARGE_INDICATOR_HEIGHT.get() / (float) BASE_HEIGHT;
         float progress = ClientChargeInput.getChargeProgress();
 
         PoseStack pose = event.getPoseStack();
