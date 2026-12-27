@@ -22,6 +22,8 @@ public final class WheeeConfig {
     public static final ForgeConfigSpec.BooleanValue ALLOW_ITEM_USE_WHILE_FLYING;
     public static final ForgeConfigSpec.BooleanValue ALLOW_ELYTRA_WHILE_FLYING;
     public static final ForgeConfigSpec.BooleanValue PREVENT_RELAUNCH;
+    public static final ForgeConfigSpec.DoubleValue MOB_IMPACT_DAMAGE;
+    public static final ForgeConfigSpec.DoubleValue MOB_IMPACT_KNOCKBACK;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> ENTITY_BLACKLIST;
     public static final ForgeConfigSpec.BooleanValue ENABLE_LAUNCH_SOUND;
     public static final ForgeConfigSpec.BooleanValue SERVER_AUTHORITATIVE_PHYSICS;
@@ -53,6 +55,8 @@ public final class WheeeConfig {
         ALLOW_ITEM_USE_WHILE_FLYING = builder.define("allowItemUseWhileFlying", true);
         ALLOW_ELYTRA_WHILE_FLYING = builder.define("allowElytraWhileFlying", true);
         PREVENT_RELAUNCH = builder.define("preventRelaunch", true);
+        MOB_IMPACT_DAMAGE = builder.defineInRange("mobImpactDamage", 4.0D, 0.0D, 100.0D);
+        MOB_IMPACT_KNOCKBACK = builder.defineInRange("mobImpactKnockback", 1.0D, 0.0D, 5.0D);
         builder.pop();
 
         builder.push("blacklist");
