@@ -36,7 +36,8 @@ public final class MobLaunchHandler {
     private static final Map<UUID, Integer> CHARGE_START_TICK = new ConcurrentHashMap<>();
     private static final String LAUNCHED_TAG = "carryon_wheee_launched";
     private static final String LAUNCHED_AT_TAG = "carryon_wheee_launched_at";
-    private static final String PREVIOUS_NO_AI_TAG = "carryon_wheee_previous_no_ai";\n    public static final String CHARGE_PROGRESS_TAG = "carryon_wheee_charge_progress";
+    private static final String PREVIOUS_NO_AI_TAG = "carryon_wheee_previous_no_ai";
+    public static final String CHARGE_PROGRESS_TAG = "carryon_wheee_charge_progress";
 
     private MobLaunchHandler() {
     }
@@ -122,7 +123,7 @@ public final class MobLaunchHandler {
         entity.setNoGravity(false);
         entity.setDeltaMovement(Vec3.ZERO);
         entity.getPersistentData().putBoolean(LAUNCHED_TAG, true);
-        entity.getPersistentData().putDouble(CHARGE_PROGRESS_TAG, chargeProgress);\n        entity.getPersistentData().putDouble(CHARGE_PROGRESS_TAG, chargeProgress);
+        entity.getPersistentData().putDouble(CHARGE_PROGRESS_TAG, chargeProgress);
         entity.getPersistentData().putLong(LAUNCHED_AT_TAG, player.level.getGameTime());
         if (entity instanceof Mob mob) {
             entity.getPersistentData().putBoolean(PREVIOUS_NO_AI_TAG, mob.isNoAi());
