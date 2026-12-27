@@ -45,6 +45,10 @@ public final class PlayerLaunchHandler {
         }
     }
 
+    public static void clearCharge(UUID carrierId) {
+        CHARGE_START_TICK.remove(carrierId);
+    }
+
     private static void startCharge(ServerPlayer carrier) {
         if (!WheeeConfig.ALLOW_PLAYER_LAUNCH.get()
                 || !CarryOnAccess.isCarrying(carrier, "PLAYER")
