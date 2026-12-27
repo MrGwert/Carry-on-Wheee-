@@ -13,6 +13,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -49,6 +50,11 @@ public final class MobLaunchHandler {
         } else {
             releaseCharge(player);
         }
+    }
+
+    @SubscribeEvent
+    public static void onCarrierLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        CHARGE_START_TICK.remove(event.getEntity().getUUID());
     }
 
     private static void startCharge(ServerPlayer player) {
