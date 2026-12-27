@@ -36,7 +36,7 @@ public final class MobLaunchHandler {
     private static final Map<UUID, Integer> CHARGE_START_TICK = new ConcurrentHashMap<>();
     private static final String LAUNCHED_TAG = "carryon_wheee_launched";
     private static final String LAUNCHED_AT_TAG = "carryon_wheee_launched_at";
-    private static final String PREVIOUS_NO_AI_TAG = "carryon_wheee_previous_no_ai";
+    private static final String PREVIOUS_NO_AI_TAG = "carryon_wheee_previous_no_ai";\n    public static final String CHARGE_PROGRESS_TAG = "carryon_wheee_charge_progress";
 
     private MobLaunchHandler() {
     }
@@ -97,10 +97,10 @@ public final class MobLaunchHandler {
         double maxSpeed = Math.max(minSpeed, WheeeConfig.MAX_LAUNCH_SPEED.get());
         double blocksPerSecond = minSpeed + (maxSpeed - minSpeed) * progress;
 
-        launch(player, living, blocksPerSecond / 20.0D);
+        launch(player, living, blocksPerSecond / 20.0D, progress);
     }
 
-    private static boolean launch(ServerPlayer player, LivingEntity entity, double blocksPerTick) {
+    private static boolean launch(ServerPlayer player, LivingEntity entity, double blocksPerTick, double chargeProgress) {
         Vec3 direction = player.getLookAngle().normalize();
         Vec3 spawnPosition = findSpawnPosition(player, entity, direction);
         if (spawnPosition == null) {
@@ -121,7 +121,7 @@ public final class MobLaunchHandler {
                 MobFlightState.PREVIOUS_NO_GRAVITY_TAG, entity.isNoGravity());
         entity.setNoGravity(false);
         entity.setDeltaMovement(Vec3.ZERO);
-        entity.getPersistentData().putBoolean(LAUNCHED_TAG, true);
+        entity.getPersistentData().putBoolean(LAUNCHED_TAG, true);\n        entity.getPersistentData().putDouble(CHARGE_PROGRESS_TAG, chargeProgress);
         entity.getPersistentData().putLong(LAUNCHED_AT_TAG, player.level.getGameTime());
         if (entity instanceof Mob mob) {
             entity.getPersistentData().putBoolean(PREVIOUS_NO_AI_TAG, mob.isNoAi());
