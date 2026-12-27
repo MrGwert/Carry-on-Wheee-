@@ -2,30 +2,29 @@
 
 A Forge 1.19.2 addon for Carry On 2.1.2.23.
 
-## Development plan
+## Development branches
 
-The implementation is intentionally split into two independent feature branches:
-
-- `feature/mob-launch` — charge and launch carried living entities.
-- `feature/player-launch` — launch carried players with limited mid-air steering and vanilla water-bucket / elytra recovery.
-
-Shared infrastructure lives on `main`: Forge project setup, configuration, client HUD foundation, and networking conventions.
+- `feature/mob-launch`: server-authoritative charged launch for carried living entities.
+- `feature/player-launch`: independent player-launch implementation.
+- `main`: shared Forge project, configuration, client charge input and networking.
 
 ## Target environment
 
 - Minecraft 1.19.2
-- Minecraft Forge 43.x
+- Forge 43.x (development uses 43.3.0)
 - Java 17
 - Carry On Forge 1.19.2-2.1.2.23
 
-## Current design
+## Controls
 
-- Hold left mouse button to charge; release to launch.
-- Configurable launch speed range: 2.0–10.0 blocks/second by default.
-- Full charge time: 1.5 seconds; minimum hold time: 0.15 seconds.
-- Five-segment, left-to-right charge HUD; fixed green → yellow → red palette.
-- Vanilla gravity, collisions, and fall damage.
-- No artificial flight-distance limit.
-- Vanilla item-pickup sound on launch; no custom sounds or particles.
+Hold left mouse button while Carry On is holding an entity; release to launch. Charge duration is measured by the server.
 
-The player and mob launch paths are developed and reviewed separately before integration.
+## Defaults
+
+- Launch speed: 2–10 blocks per second.
+- Full charge: 1.5 seconds.
+- Minimum press: 0.15 seconds.
+- HUD: five segments, left to right, green → yellow → red.
+- Physics: vanilla gravity, collisions and fall damage.
+- No artificial flight-distance cap.
+- Launch sound: vanilla `minecraft:entity.item.pickup`.
