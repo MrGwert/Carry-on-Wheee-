@@ -43,14 +43,6 @@ public final class WheeeConfig {
         MIN_CHARGE_TIME = builder.defineInRange("minChargeTime", 0.15D, 0.0D, 30.0D);
         builder.pop();
 
-        builder.push("visual");
-        SHOW_CHARGE_INDICATOR = builder.define("showChargeIndicator", true);
-        INDICATOR_SEGMENTS = builder.defineInRange("indicatorSegments", 5, 1, 20);
-        INDICATOR_OFFSET = builder.defineInRange("indicatorOffset", 10, 0, 100);
-        ENABLE_ENTITY_SWAY = builder.define("enableEntitySway", true);
-        ENTITY_SWAY_STRENGTH = builder.defineInRange("entitySwayStrength", 1.0D, 0.0D, 5.0D);
-        builder.pop();
-
         builder.push("physics");
         PLAYER_AIR_CONTROL = builder.defineInRange("playerAirControl", 0.15D, 0.0D, 1.0D);
         ALLOW_ITEM_USE_WHILE_FLYING = builder.define("allowItemUseWhileFlying", true);
@@ -65,10 +57,6 @@ public final class WheeeConfig {
                 value -> value instanceof String && ((String) value).contains(":"));
         builder.pop();
 
-        builder.push("sound");
-        ENABLE_LAUNCH_SOUND = builder.define("enableLaunchSound", true);
-        builder.pop();
-
         builder.push("multiplayer");
         SERVER_AUTHORITATIVE_PHYSICS = builder.define("serverAuthoritativePhysics", true);
         SYNCHRONIZE_ENTITY_MOTION = builder.define("synchronizeEntityMotion", true);
@@ -77,6 +65,14 @@ public final class WheeeConfig {
         COMMON_SPEC = builder.build();
 
         ForgeConfigSpec.Builder clientBuilder = new ForgeConfigSpec.Builder();
+        clientBuilder.push("visual");
+        SHOW_CHARGE_INDICATOR = clientBuilder.define("showChargeIndicator", true);
+        INDICATOR_SEGMENTS = clientBuilder.defineInRange("indicatorSegments", 5, 1, 20);
+        INDICATOR_OFFSET = clientBuilder.defineInRange("indicatorOffset", 10, 0, 100);
+        ENABLE_ENTITY_SWAY = clientBuilder.define("enableEntitySway", true);
+        ENTITY_SWAY_STRENGTH = clientBuilder.defineInRange("entitySwayStrength", 1.0D, 0.0D, 5.0D);
+        clientBuilder.pop();
+
         clientBuilder.push("mobShake");
         MOB_SHAKE_FREQUENCY = clientBuilder
                 .comment("Shake frequency multiplier while charging; 1.0 keeps the current default curve.")
@@ -84,6 +80,12 @@ public final class WheeeConfig {
         MOB_SHAKE_AMPLITUDE = clientBuilder
                 .comment("Shake amplitude multiplier while charging; 1.0 keeps the current default motion.")
                 .defineInRange("amplitude", 1.0D, 0.0D, 5.0D);
+        clientBuilder.pop();
+
+        clientBuilder.push("sound");
+        ENABLE_LAUNCH_SOUND = clientBuilder
+                .comment("Play the vanilla item pickup sound locally when a mob or player is launched.")
+                .define("enableLaunchSound", true);
         clientBuilder.pop();
         CLIENT_SPEC = clientBuilder.build();
     }
