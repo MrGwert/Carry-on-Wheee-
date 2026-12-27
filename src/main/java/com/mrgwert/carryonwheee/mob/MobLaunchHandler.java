@@ -110,10 +110,14 @@ public final class MobLaunchHandler {
         entity.setPos(spawnPosition.x, spawnPosition.y, spawnPosition.z);
         entity.setYRot(player.getYRot());
         entity.setXRot(player.getXRot());
-        entity.setDeltaMovement(direction.scale(blocksPerTick));
         entity.setNoGravity(false);
-        entity.hurtMarked = true;
+        entity.setOnGround(false);
+        entity.fallDistance = 0.0F;
+        Vec3 launchVelocity = direction.scale(blocksPerTick);
 
+        // Mark the entity before adding it, but apply its impulse only after it
+        // has entered the server world so the first tracking update sees it.
+        entity.setDeltaMovement(Vec3.ZERO);
         entity.getPersistentData().putBoolean(LAUNCHED_TAG, true);
         entity.getPersistentData().putLong(LAUNCHED_AT_TAG, player.level.getGameTime());
         if (entity instanceof Mob mob) {
@@ -131,6 +135,16 @@ public final class MobLaunchHandler {
             entity.getPersistentData().remove(PREVIOUS_NO_AI_TAG);
             return false;
         }
+
+        entity.setNoGravity(false);
+        entity.setOnGround(false);
+        entity.setDeltaMovement(launchVelocity);
+        entity.hurtMarked = true;
+
+        entity.getPersistentData().putDouble(MobFlightState.LAST_VX_TAG, launchVelocity.x);
+        entity.getPersistentData().putDouble(MobFlightState.LAST_VY_TAG, launchVelocity.y);
+        entity.getPersistentData().putDouble(MobFlightState.LAST_VZ_TAG, launchVelocity.z);
+        entity.getPersistentData().putInt(MobFlightState.STALLED_TICKS_TAG, 0);
 
         if (!CarryOnAccess.clearCarriedEntity(player)) {
             // The entity is already safely in the world. Log an error rather than
