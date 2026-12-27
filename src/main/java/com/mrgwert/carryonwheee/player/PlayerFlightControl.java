@@ -69,7 +69,7 @@ public final class PlayerFlightControl {
 
         long age = player.getLevel().getGameTime()
                 - player.getPersistentData().getLong(LAUNCHED_AT_TAG);
-        if (player.onGround || player.isInWater() || age > MAX_MARKER_TICKS) {
+        if (player.isOnGround() || player.isInWater() || age > MAX_MARKER_TICKS) {
             player.getPersistentData().remove(LAUNCHED_TAG);
             player.getPersistentData().remove(LAUNCHED_AT_TAG);
         }
