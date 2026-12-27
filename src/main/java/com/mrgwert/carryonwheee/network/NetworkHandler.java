@@ -3,10 +3,14 @@ package com.mrgwert.carryonwheee.network;
 import com.mrgwert.carryonwheee.CarryOnWheee;
 import com.mrgwert.carryonwheee.config.WheeeConfig;
 import com.mrgwert.carryonwheee.client.ClientPlayerFlightState;
+import com.mrgwert.carryonwheee.client.ClientLaunchSound;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
@@ -47,6 +51,12 @@ public final class NetworkHandler {
                 .decoder(PlayerFlightStatePacket::new)
                 .consumerMainThread(PlayerFlightStatePacket::handle)
                 .add();
+
+        CHANNEL.messageBuilder(LaunchSoundPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(LaunchSoundPacket::encode)
+                .decoder(LaunchSoundPacket::new)
+                .consumerMainThread(LaunchSoundPacket::handle)
+                .add();
     }
 
     public static void sendStart() {
@@ -55,6 +65,11 @@ public final class NetworkHandler {
 
     public static void sendRelease() {
         CHANNEL.send(PacketDistributor.SERVER.noArg(), new ReleaseChargePacket());
+    }
+
+    public static void sendLaunchSound(Entity launchedEntity) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> launchedEntity),
+                new LaunchSoundPacket(launchedEntity.getX(), launchedEntity.getY(), launchedEntity.getZ()));
     }
 
     public static void sendPlayerFlightState(ServerPlayer target, boolean launched) {
@@ -109,6 +124,35 @@ public final class NetworkHandler {
                     post(sender, WheeeChargeEvent.Action.RELEASE);
                 }
             });
+            context.setPacketHandled(true);
+        }
+    }
+
+    private static final class LaunchSoundPacket {
+        private final double x;
+        private final double y;
+        private final double z;
+
+        private LaunchSoundPacket(double x, double y, double z) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+        }
+
+        private LaunchSoundPacket(FriendlyByteBuf buffer) {
+            this(buffer.readDouble(), buffer.readDouble(), buffer.readDouble());
+        }
+
+        private void encode(FriendlyByteBuf buffer) {
+            buffer.writeDouble(x);
+            buffer.writeDouble(y);
+            buffer.writeDouble(z);
+        }
+
+        private void handle(Supplier<NetworkEvent.Context> contextSupplier) {
+            NetworkEvent.Context context = contextSupplier.get();
+            context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(
+                    Dist.CLIENT, () -> () -> ClientLaunchSound.play(x, y, z)));
             context.setPacketHandled(true);
         }
     }
