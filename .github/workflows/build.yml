@@ -27,7 +27,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: carry-on-wheee-${{ github.ref_name }}
+          name: carry-on-wheee-${{ github.run_number }}
           path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 7
