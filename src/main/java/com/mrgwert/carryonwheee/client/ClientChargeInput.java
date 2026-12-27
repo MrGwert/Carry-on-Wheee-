@@ -5,6 +5,7 @@ import com.mrgwert.carryonwheee.config.WheeeConfig;
 import com.mrgwert.carryonwheee.network.NetworkHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -32,10 +33,7 @@ public final class ClientChargeInput {
             return;
         }
 
-        boolean carryingLaunchable =
-                CarryOnAccess.isCarrying(minecraft.player, "ENTITY")
-                        || CarryOnAccess.isCarrying(minecraft.player, "PLAYER");
-        boolean attackDown = minecraft.options.keyAttack.isDown() && carryingLaunchable;
+        boolean attackDown = minecraft.options.keyAttack.isDown() && isCarryingLaunchable(minecraft);
 
         if (attackDown && !wasCharging) {
             chargeTicks = 0;
@@ -49,7 +47,30 @@ public final class ClientChargeInput {
             chargeTicks++;
         }
         wasCharging = attackDown;
+    }
 
+    /**
+     * Prevents Minecraft's normal left-click attack/mining action while the
+     * player is using that same button to charge a carried entity.
+     */
+    @SubscribeEvent
+    public static void preventBlockBreakingWhileCarrying(InputEvent.InteractionKeyMappingTriggered event) {
+        if (!event.isAttack()) {
+            return;
+        }
+
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.level == null || !isCarryingLaunchable(minecraft)) {
+            return;
+        }
+
+        event.setSwingHand(false);
+        event.setCanceled(true);
+    }
+
+    private static boolean isCarryingLaunchable(Minecraft minecraft) {
+        return CarryOnAccess.isCarrying(minecraft.player, "ENTITY")
+                || CarryOnAccess.isCarrying(minecraft.player, "PLAYER");
     }
 
     public static boolean isCharging() {
