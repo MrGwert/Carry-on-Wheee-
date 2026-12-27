@@ -1,0 +1,196 @@
+package com.mrgwert.carryonwheee.mob;
+
+import com.mrgwert.carryonwheee.compat.CarryOnAccess;
+import com.mrgwert.carryonwheee.config.WheeeConfig;
+import com.mrgwert.carryonwheee.network.WheeeChargeEvent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Independent mob-launch implementation for the feature/mob-launch branch.
+ * All charge timing and launch decisions are performed on the logical server.
+ */
+@Mod.EventBusSubscriber(modid = "carryon_wheee")
+public final class MobLaunchHandler {
+    private static final Map<UUID, Integer> CHARGE_START_TICK = new ConcurrentHashMap<>();
+    private static final String LAUNCHED_TAG = "carryon_wheee_launched";
+    private static final String LAUNCHED_AT_TAG = "carryon_wheee_launched_at";
+
+    private MobLaunchHandler() {
+    }
+
+    @SubscribeEvent
+    public static void onCharge(WheeeChargeEvent event) {
+        ServerPlayer player = event.getPlayer();
+
+        if (event.getAction() == WheeeChargeEvent.Action.START) {
+            startCharge(player);
+        } else {
+            releaseCharge(player);
+        }
+    }
+
+    private static void startCharge(ServerPlayer player) {
+        if (!WheeeConfig.ALLOW_MOB_LAUNCH.get()
+                || !CarryOnAccess.isCarrying(player, "ENTITY")) {
+            return;
+        }
+
+        Entity carried = CarryOnAccess.getCarriedEntity(player);
+        if (!(carried instanceof LivingEntity living) || !living.isAlive() || isBlacklisted(living)) {
+            return;
+        }
+
+        // Do not allow repeated START packets to reset a charge already in progress.
+        CHARGE_START_TICK.putIfAbsent(player.getUUID(), player.tickCount);
+    }
+
+    private static void releaseCharge(ServerPlayer player) {
+        Integer startedAt = CHARGE_START_TICK.remove(player.getUUID());
+        if (startedAt == null || !WheeeConfig.ALLOW_MOB_LAUNCH.get()
+                || !CarryOnAccess.isCarrying(player, "ENTITY")) {
+            return;
+        }
+
+        int chargeTicks = Math.max(0, player.tickCount - startedAt);
+        double minChargeTicks = WheeeConfig.MIN_CHARGE_TIME.get() * 20.0D;
+        if (chargeTicks < minChargeTicks) {
+            return;
+        }
+
+        Entity carried = CarryOnAccess.getCarriedEntity(player);
+        if (!(carried instanceof LivingEntity living) || !living.isAlive() || isBlacklisted(living)) {
+            return;
+        }
+
+        double chargeTimeTicks = Math.max(1.0D, WheeeConfig.CHARGE_TIME.get() * 20.0D);
+        double progress = Math.min(1.0D, chargeTicks / chargeTimeTicks);
+        double minSpeed = WheeeConfig.MIN_LAUNCH_SPEED.get();
+        double maxSpeed = Math.max(minSpeed, WheeeConfig.MAX_LAUNCH_SPEED.get());
+        double blocksPerSecond = minSpeed + (maxSpeed - minSpeed) * progress;
+
+        launch(player, living, blocksPerSecond / 20.0D);
+    }
+
+    private static boolean launch(ServerPlayer player, LivingEntity entity, double blocksPerTick) {
+        Vec3 direction = player.getLookAngle().normalize();
+        Vec3 spawnPosition = findSpawnPosition(player, entity, direction);
+        if (spawnPosition == null) {
+            return false;
+        }
+
+        entity.setPos(spawnPosition.x, spawnPosition.y, spawnPosition.z);
+        entity.setYRot(player.getYRot());
+        entity.setXRot(player.getXRot());
+        entity.setDeltaMovement(direction.scale(blocksPerTick));
+        entity.setNoGravity(false);
+        entity.hurtMarked = true;
+
+        entity.getPersistentData().putBoolean(LAUNCHED_TAG, true);
+        entity.getPersistentData().putLong(LAUNCHED_AT_TAG, player.level.getGameTime());
+
+        // Add the reconstructed entity before clearing Carry On's synchronized NBT.
+        if (!player.serverLevel().addFreshEntity(entity)) {
+            entity.getPersistentData().remove(LAUNCHED_TAG);
+            entity.getPersistentData().remove(LAUNCHED_AT_TAG);
+            return false;
+        }
+
+        if (!CarryOnAccess.clearCarriedEntity(player)) {
+            // The entity is already safely in the world. Log an error rather than
+            // silently deleting it; the server operator can inspect the log.
+            player.serverLevel().getServer().getLogger().error(
+                    "Carry On: Wheee! spawned a launched entity but could not clear Carry On data for {}",
+                    player.getGameProfile().getName()
+            );
+        }
+
+        playLaunchSound(player, entity);
+        return true;
+    }
+
+    /**
+     * Finds a free point in front of the carrier. If a wall is immediately in
+     * front, the mob stays carried instead of being created inside a block.
+     */
+    private static Vec3 findSpawnPosition(ServerPlayer player, Entity entity, Vec3 direction) {
+        double forward = Math.max(0.65D, player.getBbWidth() * 0.5D + entity.getBbWidth() * 0.5D + 0.15D);
+        double startY = player.getY() + player.getEyeHeight() - entity.getBbHeight() * 0.5D;
+
+        for (double distance = forward + 1.0D; distance >= 0.35D; distance -= 0.1D) {
+            Vec3 candidate = new Vec3(
+                    player.getX() + direction.x * distance,
+                    startY + direction.y * Math.min(distance, 0.5D),
+                    player.getZ() + direction.z * distance
+            );
+            AABB box = entity.getBoundingBox().move(
+                    candidate.x - entity.getX(),
+                    candidate.y - entity.getY(),
+                    candidate.z - entity.getZ()
+            );
+            if (player.serverLevel().noCollision(entity, box)) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isBlacklisted(LivingEntity entity) {
+        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType());
+        if (id == null) {
+            return true;
+        }
+
+        List<? extends String> blacklist = WheeeConfig.ENTITY_BLACKLIST.get();
+        return blacklist.contains(id.toString());
+    }
+
+    private static void playLaunchSound(ServerPlayer player, Entity entity) {
+        if (!WheeeConfig.ENABLE_LAUNCH_SOUND.get()) {
+            return;
+        }
+
+        SoundEvent sound = ForgeRegistries.SOUND_EVENTS.getValue(
+                new ResourceLocation("minecraft", "entity.item.pickup")
+        );
+        if (sound != null) {
+            player.serverLevel().playSound(
+                    null,
+                    entity.blockPosition(),
+                    sound,
+                    SoundSource.PLAYERS,
+                    0.25F,
+                    1.0F
+            );
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void preventPickupWhileLaunched(PlayerInteractEvent.EntityInteract event) {
+        if (event.getLevel().isClientSide) {
+            return;
+        }
+
+        Entity target = event.getTarget();
+        if (target.getPersistentData().getBoolean(LAUNCHED_TAG)) {
+            event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
+            event.setCanceled(true);
+        }
+    }
+}
